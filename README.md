@@ -1,4 +1,4 @@
-# Fetch Website Studio
+# Jina AI Fetch Website
 
 A standalone, 100% client-side TypeScript web studio for fetching, parsing, inspecting, chunking, diffing, and converting webpages, raw HTML, and documents into clean, LLM-ready Markdown, HTML, or plain text.
 

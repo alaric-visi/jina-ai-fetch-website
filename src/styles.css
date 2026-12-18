@@ -117,6 +117,8 @@ button {
   height: 100vh;
   min-height: 600px;
   width: 100%;
+  max-width: 100%;
+  overflow: hidden;
   padding-top: 0;
   background:
     radial-gradient(ellipse 65% 36% at 50% 0%, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0) 100%),
@@ -127,6 +129,9 @@ button {
 .app-header {
   height: 52px;
   min-height: 52px;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -141,8 +146,10 @@ button {
 .header-left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  flex: 1 1 0%;
   min-width: 0;
+  overflow: hidden;
 }
 
 .back-link {
@@ -199,6 +206,7 @@ button {
 .header-center {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
 }
 
 .segmented-control {
@@ -236,7 +244,10 @@ button {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-width: 160px;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 340px;
+  overflow: hidden;
   justify-content: flex-end;
 }
 
@@ -248,6 +259,9 @@ button {
   border: 1px solid var(--border-subtle);
   animation: fadeIn 0.15s ease-out;
   white-space: nowrap;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .status-toast.ok {
   color: var(--color-emerald);
@@ -294,12 +308,14 @@ button {
 
 /* Panel Header & Footer */
 .panel-header {
-  height: 44px;
   min-height: 44px;
+  width: 100%;
+  max-width: 100%;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  padding: 0 16px;
+  padding: 6px 16px;
   background: var(--bg-panel-header);
   border-bottom: 1px solid var(--border-subtle);
   gap: 8px;
@@ -418,6 +434,9 @@ button {
 .panel-footer {
   height: 38px;
   min-height: 38px;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -428,6 +447,16 @@ button {
   font-variant-numeric: tabular-nums;
   color: var(--text-tertiary);
   gap: 12px;
+}
+
+.output-source {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.output-stats {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .engine-meta strong {
@@ -1178,6 +1207,12 @@ select.text-input-sm {
 .doc-tabs {
   display: flex;
   align-self: stretch;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.doc-tabs::-webkit-scrollbar {
+  display: none;
 }
 .doc-tab {
   display: inline-flex;
@@ -1331,8 +1366,8 @@ select.text-input-sm {
 .output-header-left {
   display: flex;
   align-items: center;
-  gap: 12px;
-  flex: 1;
+  gap: 10px;
+  flex: 1 1 180px;
   min-width: 0;
 }
 
@@ -1340,10 +1375,14 @@ select.text-input-sm {
   display: flex;
   align-items: center;
   gap: 4px;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .search-input {
-  width: 168px;
+  width: 100%;
+  max-width: 168px;
+  min-width: 80px;
   padding: 4px 10px;
   font-size: 12.5px;
   background: var(--bg-input);
@@ -1587,6 +1626,8 @@ select.text-input-sm {
 .doc-layout {
   position: relative;
   flex: 1;
+  width: 100%;
+  min-width: 0;
   min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1595,12 +1636,15 @@ select.text-input-sm {
   grid-template-columns: 252px minmax(0, 1fr);
 }
 .reader-scroll {
+  min-width: 0;
   min-height: 0;
+  width: 100%;
   overflow-y: auto;
   overflow-x: hidden;
 }
 .reader {
   width: 100%;
+  min-width: 0;
   max-width: var(--reader-measure);
   margin: 0 auto;
   padding: 28px 36px 88px;
@@ -1764,9 +1808,13 @@ select.text-input-sm {
 .markdown-preview {
   color: var(--r-text);
   overflow-wrap: break-word;
+  min-width: 0;
+  max-width: 100%;
 }
 .doc-section {
   position: relative;
+  min-width: 0;
+  max-width: 100%;
 }
 .markdown-preview h1,
 .markdown-preview h2,
@@ -2235,9 +2283,12 @@ select.text-input-sm {
 /* Links & Images tabs */
 .list-view {
   flex: 1;
+  min-width: 0;
+  max-width: 100%;
   min-height: 0;
   overflow-y: auto;
-  padding: 24px 32px 72px;
+  overflow-x: hidden;
+  padding: 24px 24px 72px;
   font: 14px/1.5 var(--font-sans);
 }
 .list-header {
@@ -2399,9 +2450,11 @@ select.text-input-sm {
 /* Prompt tab */
 .prompt-layout {
   display: grid;
-  grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
-  gap: 28px;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  gap: 24px;
   align-items: start;
+  min-width: 0;
+  max-width: 100%;
 }
 .panel-output.is-narrow .prompt-layout {
   grid-template-columns: minmax(0, 1fr);
@@ -2409,6 +2462,7 @@ select.text-input-sm {
 .prompt-compose {
   display: grid;
   gap: 16px;
+  min-width: 0;
   position: sticky;
   top: 0;
 }
@@ -2518,6 +2572,7 @@ select.prompt-input {
 }
 .prompt-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
 }
 .prompt-preview-card {
@@ -2525,6 +2580,8 @@ select.prompt-input {
   border-radius: 12px;
   background: var(--r-code-bg);
   overflow: hidden;
+  min-width: 0;
+  max-width: 100%;
 }
 .prompt-preview-bar {
   display: flex;
@@ -2594,6 +2651,8 @@ select.prompt-input {
   border-radius: 12px;
   background: var(--r-surface);
   overflow: hidden;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .prompt-response-head {
@@ -2712,9 +2771,16 @@ mark.search-highlight-active {
 }
 
 /* Responsive adjustments */
+@media (max-width: 1200px) {
+  .title-sep,
+  .app-subtitle {
+    display: none;
+  }
+}
+
 @media (max-width: 1024px) {
   .panel-input {
-    width: 48%;
+    width: 46%;
   }
 }
 

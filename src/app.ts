@@ -36,7 +36,7 @@
   const MAX_SEARCH_HIGHLIGHTS = 2000;
   const SEARCH_DEBOUNCE_MS = 120;
 
-  const NARROW_OUTPUT_PX = 760; // below this the outline becomes an overlay
+  const NARROW_OUTPUT_PX = 840; // below this the outline becomes an overlay and Prompt stacks
   const TALL_TABLE_ROWS = 20;
   const HIGHLIGHT_MAX_CHARS = 20000; // skip syntax highlighting for very large code blocks
   const AUTODETECT_MAX_CHARS = 4000; // only guess the language of smaller blocks

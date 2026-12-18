@@ -132,9 +132,9 @@ button {
   width: 100%;
   max-width: 100%;
   overflow: hidden;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
   padding: 0 16px;
   background: rgba(8, 8, 10, 0.85);
   backdrop-filter: blur(12px);
@@ -147,7 +147,6 @@ button {
   display: flex;
   align-items: center;
   gap: 10px;
-  flex: 1 1 0%;
   min-width: 0;
   overflow: hidden;
 }
@@ -244,9 +243,7 @@ button {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex: 0 1 auto;
   min-width: 0;
-  max-width: 340px;
   overflow: hidden;
   justify-content: flex-end;
 }
@@ -259,7 +256,8 @@ button {
   border: 1px solid var(--border-subtle);
   animation: fadeIn 0.15s ease-out;
   white-space: nowrap;
-  max-width: 240px;
+  max-width: 100%;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -2450,7 +2448,7 @@ select.text-input-sm {
 /* Prompt tab */
 .prompt-layout {
   display: grid;
-  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  grid-template-columns: minmax(220px, 320px) minmax(0, 1fr);
   gap: 24px;
   align-items: start;
   min-width: 0;

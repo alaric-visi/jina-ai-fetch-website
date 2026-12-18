@@ -767,6 +767,67 @@ body.fetch-website-active {
   gap: 10px;
 }
 
+.required-badge {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(248, 113, 113, 0.16);
+  color: #fca5a5;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  vertical-align: middle;
+}
+
+.saved-keys-hint {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--color-teal);
+}
+
+.key-gate-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  background: rgba(251, 191, 36, 0.08);
+}
+
+.key-gate-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.key-gate-text strong {
+  font-size: 12px;
+  color: #fde68a;
+}
+
+.key-gate-text em {
+  font-style: normal;
+  color: var(--text-primary);
+}
+
+.empty-key-note {
+  margin-top: 8px;
+  color: #fde68a;
+}
+
+.empty-key-note .link-btn {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
 /* Error Banner (output panel) */
 .error-banner {
   padding: 12px 14px;
@@ -2365,6 +2426,77 @@ select.prompt-input {
 .prompt-instructions-text {
   color: var(--r-text);
   font-weight: 600;
+}
+
+.prompt-provider-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.prompt-provider-row > div {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.prompt-response {
+  margin-top: 16px;
+  border: 1px solid var(--r-rule);
+  border-radius: 8px;
+  background: var(--r-bg);
+  overflow: hidden;
+}
+
+.prompt-response-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  background: var(--r-surface);
+  border-bottom: 1px solid var(--r-rule);
+}
+
+.prompt-response-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--r-text);
+}
+
+.prompt-response-usage {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--r-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.prompt-response-reasoning {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--r-rule);
+  background: var(--r-code-bg);
+  color: var(--r-muted);
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  max-height: 180px;
+  overflow: auto;
+}
+
+.prompt-response-body {
+  padding: 14px 16px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  max-height: 520px;
+  overflow: auto;
+}
+
+.prompt-response-body.is-error {
+  color: var(--color-red);
 }
 
 /* Search Highlights (theme-aware) */

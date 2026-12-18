@@ -2,7 +2,7 @@
 
 A standalone, 100% client-side TypeScript web studio for fetching, parsing, inspecting, chunking, diffing, and converting webpages, raw HTML, and documents into clean, LLM-ready Markdown, HTML, or plain text.
 
-No backend server is required. The application runs entirely in the browser, calling the [Jina Reader API](https://r.jina.ai) directly (with optional user-supplied Jina and Anthropic API keys), bundling `marked` and `dompurify` locally, and persisting extraction history in IndexedDB.
+No backend server is required. The application runs entirely in the browser, calling the [Jina Reader API](https://r.jina.ai) directly with your **user-supplied Jina API key** (required) and optional BYOK keys for **Claude (Anthropic)**, **OpenAI**, **DeepSeek**, and **Kimi (Moonshot)**, bundling `marked` and `dompurify` locally, and persisting extraction history in IndexedDB.
 
 ---
 
@@ -47,8 +47,8 @@ No backend server is required. The application runs entirely in the browser, cal
 └────────────────┬─────────────────────┴───────────────┬──────────────────┘
                  │ HTTPS (fetch + AbortController)     │ HTTPS (optional BYOK)
                  ▼                                     ▼
-     https://r.jina.ai                      https://api.anthropic.com
-     (GET /<url> or POST /)                 (/v1/messages/count_tokens)
+     https://r.jina.ai                      Claude / OpenAI / DeepSeek / Kimi
+     (GET /<url> or POST /)                 (Prompt Runner & Token Counting)
 ```
 
 Key architectural characteristics:
@@ -173,7 +173,7 @@ All options in the Cleaning and Fetching accordions are snapshotted per request 
 | Max tokens | `X-Max-Tokens` | Integer `>= 500` (`MIN_MAX_TOKENS`), omitted when `0` |
 | Reader engine | `X-Engine` | Sent when not `auto`: `browser` \| `direct` |
 | Skip cache | `X-No-Cache` | `true` when enabled or during cache-bypass retry |
-| Jina API key | `Authorization` | `Bearer <key>` (optional; raises Jina rate limits) |
+| Jina API key | `Authorization` | `Bearer <key>` (**required** for all Jina Reader requests) |
 | File page range | `X-Page` | Optional page range string on document uploads |
 | Summaries | `X-With-Links-Summary`, `X-With-Images-Summary` | Always `true` with `Accept: application/json` |
 
@@ -217,10 +217,10 @@ For Markdown results, `buildDocModel()` uses `marked.lexer()` to split the docum
 
 ## LLM Workflow Tools
 
-### Token Estimation & Exact Anthropic Counting
+### Token Estimation & Exact Provider Counting
 
 - **Local Estimation**: Fast word/character-based token range estimation shown in the studio header and masthead.
-- **Exact Counting (BYOK)**: Optional integration with `POST https://api.anthropic.com/v1/messages/count_tokens` using `anthropic-dangerous-direct-browser-access: true` and `anthropic-version: 2023-06-01` (default model `claude-sonnet-5-5`, configurable in the UI). Results are cached in memory by `(model, length, hash)`.
+- **Exact Counting (BYOK)**: Supported for **Claude (Anthropic)** via `POST https://api.anthropic.com/v1/messages/count_tokens` (`anthropic-dangerous-direct-browser-access: true`, `anthropic-version: 2023-06-01`) and **Kimi (Moonshot)** via `POST https://api.moonshot.ai/v1/tokenizers/estimate-token-count`. Results are cached in memory by `(provider, model, length, hash)`.
 
 ### Retrieval Chunking (`Chunks` tab)
 
@@ -231,12 +231,17 @@ For Markdown results, `buildDocModel()` uses `marked.lexer()` to split the docum
 3. Greedily packs consecutive units up to the token budget without crossing it, labelling each chunk with the heading path of the largest contributing unit.
 4. Exports as **JSON Lines (`.jsonl`)** with `{ id, source, title, chunk, of, headings, tokens_estimate, text }`.
 
-### Prompt Composer (`Prompt` tab)
+### Multi-LLM Prompt Composer & Runner (`Prompt` tab)
 
+- **Supported LLM Providers (BYOK)**:
+  - **Claude (Anthropic)**: `https://api.anthropic.com/v1/messages` (SSE streaming, thinking/text deltas, input/output token usage)
+  - **OpenAI**: `https://api.openai.com/v1/chat/completions` (`gpt-4o`, `gpt-4o-mini`, `gpt-4.1`, `gpt-4.1-mini`, `o3-mini`, `o4-mini`, or custom model IDs; SSE streaming + usage)
+  - **DeepSeek**: `https://api.deepseek.com/chat/completions` (`deepseek-chat`, `deepseek-reasoner` with reasoning display, or custom model IDs)
+  - **Kimi (Moonshot)**: `https://api.moonshot.ai/v1/chat/completions` (`kimi-k2-0711-preview`, `kimi-k2-thinking`, `moonshot-v1-128k`, `moonshot-v1-32k`, `moonshot-v1-8k`, or custom model IDs)
 - Built-in templates: `Summarise`, `Extract key facts`, `Q&A flashcards`, `Translate`, `Ask a question`, and `Custom`.
 - Supports dynamic variables: `{{title}}`, `{{url}}`, `{{question}}`, and `{{language}}`.
 - Configurable ordering (`Document first, then instructions` or `Instructions first`) and optional `<document>` XML wrapper tags.
-- Custom templates persist in `localStorage`.
+- Custom templates persist in `localStorage`; streamed responses render as sanitized Markdown with copy and stop controls.
 
 ### Copy, Export & ZIP Writer
 
@@ -281,7 +286,7 @@ Batch downloads use `Lib.createZip()`, a dependency-free ZIP archive writer impl
 
 ## Security & Privacy Model
 
-- **API Key Isolation**: Jina and Anthropic keys are stored in `sessionStorage` (`fetch-website:apiKey`, `fetch-website:anthropicKey`) by default and cleared when the tab closes, unless the user explicitly enables *"Remember keys"* to persist them in `localStorage`.
+- **API Key Isolation**: Your Jina API key (`fetch-website:apiKey`) and LLM provider keys (`fetch-website:anthropicKey`, `fetch-website:openaiKey`, `fetch-website:deepseekKey`, `fetch-website:kimiKey`) are stored in `sessionStorage` by default and cleared when the tab closes, unless you explicitly enable *"Remember API keys on this device"* to persist them in `localStorage`. No API keys are bundled with the application; a user-supplied Jina API key is required for all Jina Reader requests.
 - **Markdown Sanitization**: Rendered Markdown passes through `DOMPurify` with an `afterSanitizeAttributes` hook (`installSanitizerHooks`) that resolves relative URLs against the source URL, restricts links to `http:`, `https:`, `mailto:`, `tel:` (forcing `target="_blank" rel="noopener noreferrer"`), and restricts images to `http:`, `https:`, `data:` with `loading="lazy"` and `referrerpolicy="no-referrer"`.
 - **HTML Preview Sandboxing**: HTML results render inside a sandboxed `<iframe>` via `srcdoc` with a strict Content Security Policy:
   `default-src 'none'; img-src https: http: data:; style-src 'unsafe-inline' https: http:; font-src https: http: data:; media-src https: http:` — blocking all script execution, form submissions, and same-origin access.

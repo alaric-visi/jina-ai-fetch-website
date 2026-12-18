@@ -65,11 +65,76 @@
   // Phrases that suggest a bot check or block page came back instead of the real content.
   const BOT_WALL_PATTERN = /\b(just a moment|checking (if the site connection is secure|your browser)|enable javascript and cookies|verify (that )?you are (a )?human|are you a robot|access denied|attention required|complete the security check|unusual traffic|request blocked|captcha)\b/i;
 
-  // Exact token counts come from Anthropic's free token-counting endpoint, called from the browser
-  // with the user's own key ("bring your own key").
-  const ANTHROPIC_COUNT_URL = 'https://api.anthropic.com/v1/messages/count_tokens';
+  // Supported LLM providers for prompt execution and token counting ("bring your own key").
   const ANTHROPIC_VERSION = '2023-06-01';
-  const DEFAULT_COUNT_MODEL = 'claude-sonnet-5-5';
+  const DEFAULT_LLM_PROVIDER = 'claude';
+  const LLM_PROVIDERS = {
+    claude: {
+      id: 'claude',
+      name: 'Claude (Anthropic)',
+      shortName: 'Claude',
+      keyStorage: 'anthropicKey',
+      keyLabel: 'Anthropic API key (optional)',
+      keyPlaceholder: 'sk-ant-...',
+      endpointHost: 'api.anthropic.com',
+      chatUrl: 'https://api.anthropic.com/v1/messages',
+      countUrl: 'https://api.anthropic.com/v1/messages/count_tokens',
+      defaultModel: 'claude-sonnet-5-5',
+      models: [
+        'claude-sonnet-5-5',
+        'claude-opus-5-5',
+        'claude-haiku-5-5',
+        'claude-fable-5-1',
+        'claude-sonnet-4-6',
+        'claude-opus-4-6',
+        'claude-haiku-4-5',
+      ],
+      supportsExactCount: true,
+    },
+    openai: {
+      id: 'openai',
+      name: 'OpenAI',
+      shortName: 'OpenAI',
+      keyStorage: 'openaiKey',
+      keyLabel: 'OpenAI API key (optional)',
+      keyPlaceholder: 'sk-...',
+      endpointHost: 'api.openai.com',
+      chatUrl: 'https://api.openai.com/v1/chat/completions',
+      countUrl: null,
+      defaultModel: 'gpt-4o',
+      models: ['gpt-4o', 'gpt-4o-mini', 'gpt-4.1', 'gpt-4.1-mini', 'o3-mini', 'o4-mini'],
+      supportsExactCount: false,
+    },
+    deepseek: {
+      id: 'deepseek',
+      name: 'DeepSeek',
+      shortName: 'DeepSeek',
+      keyStorage: 'deepseekKey',
+      keyLabel: 'DeepSeek API key (optional)',
+      keyPlaceholder: 'sk-...',
+      endpointHost: 'api.deepseek.com',
+      chatUrl: 'https://api.deepseek.com/chat/completions',
+      countUrl: null,
+      defaultModel: 'deepseek-chat',
+      models: ['deepseek-chat', 'deepseek-reasoner'],
+      supportsExactCount: false,
+    },
+    kimi: {
+      id: 'kimi',
+      name: 'Kimi (Moonshot)',
+      shortName: 'Kimi',
+      keyStorage: 'kimiKey',
+      keyLabel: 'Kimi (Moonshot) API key (optional)',
+      keyPlaceholder: 'sk-...',
+      endpointHost: 'api.moonshot.ai',
+      chatUrl: 'https://api.moonshot.ai/v1/chat/completions',
+      countUrl: 'https://api.moonshot.ai/v1/tokenizers/estimate-token-count',
+      defaultModel: 'kimi-k2-0711-preview',
+      models: ['kimi-k2-0711-preview', 'kimi-k2-thinking', 'moonshot-v1-128k', 'moonshot-v1-32k', 'moonshot-v1-8k'],
+      supportsExactCount: true,
+    },
+  };
+  const DEFAULT_COUNT_MODEL = LLM_PROVIDERS[DEFAULT_LLM_PROVIDER].defaultModel;
 
   // Fetch options. Every non-default value shows as a chip under the Fetch button.
   const OPTION_DEFAULTS = {
@@ -185,6 +250,10 @@
       formatHint: $id('format-hint'),
       btnFetch: $id('btn-fetch'),
       btnFetchText: $id('btn-fetch-text'),
+      jinaKeyBanner: $id('jina-key-banner'),
+      btnFocusJinaKey: $id('btn-focus-jina-key'),
+      emptyKeyNote: $id('empty-key-note'),
+      btnEmptyEnterKey: $id('btn-empty-enter-key'),
 
       // Fetch options
       backLink: $id('back-link'),
@@ -204,8 +273,14 @@
       engineSelect: $id('engine-select'),
       noCacheInput: $id('no-cache-input'),
       apiKeyInput: $id('api-key-input'),
-      anthropicKeyInput: $id('anthropic-key-input'),
+      llmProviderSelect: $id('llm-provider-select'),
+      llmKeyLabel: $id('llm-key-label'),
+      savedKeysHint: $id('saved-keys-hint'),
+      llmKeyInput: $id('llm-key-input'),
+      llmKeyHelp: $id('llm-key-help'),
       countModelInput: $id('count-model-input'),
+      countModelsList: $id('count-models'),
+      llmModelHelp: $id('llm-model-help'),
       rememberKeysInput: $id('remember-keys-input'),
       apiStatus: $id('api-status'),
       apiStatusText: $id('api-status-text'),
@@ -304,6 +379,8 @@
       // Prompt tab
       promptView: $id('prompt-view'),
       promptTemplate: $id('prompt-template'),
+      promptProvider: $id('prompt-provider'),
+      promptModel: $id('prompt-model'),
       promptInstructions: $id('prompt-instructions'),
       btnPromptReset: $id('btn-prompt-reset'),
       promptLanguageField: $id('prompt-language-field'),
@@ -317,7 +394,15 @@
       promptTokens: $id('prompt-tokens'),
       btnCountPrompt: $id('btn-count-prompt'),
       btnCopyPrompt: $id('btn-copy-prompt'),
+      btnRunPrompt: $id('btn-run-prompt'),
       promptPreview: $id('prompt-preview'),
+      promptResponseWrap: $id('prompt-response-wrap'),
+      promptResponseTitle: $id('prompt-response-title'),
+      promptResponseUsage: $id('prompt-response-usage'),
+      btnCopyResponse: $id('btn-copy-response'),
+      btnClearResponse: $id('btn-clear-response'),
+      promptResponseReasoning: $id('prompt-response-reasoning'),
+      promptResponseBody: $id('prompt-response-body'),
 
       // Footer
       outputSource: $id('output-source'),
@@ -334,8 +419,20 @@
     format: normaliseFormat(readStorage('format')),
     options: loadOptions(),
     rememberKeys: loadRememberKeys(),
-    keys: { jina: '', anthropic: '' }, // filled in init from session or local storage
-    countModel: readStorage('countModel') || DEFAULT_COUNT_MODEL,
+    keys: { jina: '', claude: '', openai: '', deepseek: '', kimi: '' }, // filled in init from session or local storage
+    llmProvider: normaliseLlmProvider(readStorage('llmProvider')),
+    llmModels: loadLlmModels(),
+    countModel: DEFAULT_COUNT_MODEL,
+    promptRun: {
+      running: false,
+      controller: null,
+      providerId: '',
+      model: '',
+      text: '',
+      reasoning: '',
+      error: '',
+      usage: null,
+    },
     copyFormat: readStorage('copyFormat') || 'source',
     exportFormat: readStorage('exportFormat') || 'source',
     prompt: loadPromptSettings(),
@@ -517,8 +614,28 @@
     writeStorage('targetSelector', null); // retire the old key
   }
 
-  // API keys stay in this tab's session unless the user asks to remember them. Anyone who
-  // already had a Jina key saved by an earlier version keeps it.
+  function normaliseLlmProvider(id) {
+    return Object.prototype.hasOwnProperty.call(LLM_PROVIDERS, id) ? id : DEFAULT_LLM_PROVIDER;
+  }
+
+  function loadLlmModels() {
+    const saved = readJson('llmModels', {});
+    const models = saved && typeof saved === 'object' ? { ...saved } : {};
+    const legacyModel = readStorage('countModel');
+    if (legacyModel && !models.claude) models.claude = legacyModel;
+    return models;
+  }
+
+  function activeProvider() {
+    return LLM_PROVIDERS[normaliseLlmProvider(state.llmProvider)];
+  }
+
+  function activeCountModel() {
+    const provider = activeProvider();
+    return (state.llmModels[provider.id] || '').trim() || provider.defaultModel;
+  }
+
+  // API keys stay in this tab's session unless the user asks to remember them.
   function loadRememberKeys() {
     const stored = readStorage('rememberKeys');
     if (stored !== null) return stored === 'true';
@@ -893,22 +1010,26 @@
     const batchRunning = Boolean(state.batch && state.batch.running);
     btn.classList.toggle('is-busy', mode === 'batch' && batchRunning);
     btn.title = '';
+    const missingKey = !hasJinaKey();
     let label;
     let enabled;
     if (mode === 'batch') {
       const count = Math.min(batchParse().urls.length, MAX_BATCH_URLS);
       label = batchRunning ? 'Stop batch' : (count ? `Fetch ${plural(count, 'page', 'pages')}` : 'Fetch pages');
-      enabled = batchRunning || count > 0;
+      enabled = batchRunning || (count > 0 && !missingKey);
     } else if (mode === 'html') {
       label = 'Convert HTML';
-      enabled = state.htmlInput.trim().length > 0;
+      enabled = state.htmlInput.trim().length > 0 && !missingKey;
     } else if (mode === 'file') {
       const { file } = state;
       label = !file ? 'Choose a file first' : (file.kind === 'local' ? `Open ${truncate(file.name, 28)}` : 'Convert file');
-      enabled = Boolean(file);
+      enabled = Boolean(file) && (file.kind === 'local' || !missingKey);
     } else {
       label = formatMismatch() ? `Fetch as ${FORMAT_LABELS[state.format]}` : 'Fetch Website';
-      enabled = state.url.trim().length > 0;
+      enabled = state.url.trim().length > 0 && !missingKey;
+    }
+    if (!enabled && missingKey && !(mode === 'file' && state.file && state.file.kind === 'local')) {
+      btn.title = 'Enter your Jina API key under Fetching & API keys first';
     }
     btn.disabled = !enabled;
     elements.btnFetchText.textContent = label;
@@ -987,18 +1108,113 @@
   }
 
   // ---------------------------------------------------------------------------
-  // API keys
+  // API keys & LLM provider selection
   // ---------------------------------------------------------------------------
+  function hasJinaKey() {
+    return state.keys.jina.trim().length > 0;
+  }
+
+  function updateJinaKeyGate() {
+    const missing = !hasJinaKey();
+    if (elements.jinaKeyBanner) elements.jinaKeyBanner.classList.toggle('hidden', !missing);
+    if (elements.emptyKeyNote) elements.emptyKeyNote.classList.toggle('hidden', !missing);
+    updateFetchButton();
+  }
+
+  function requireJinaKey() {
+    if (hasJinaKey()) return true;
+    revealOption(elements.apiKeyInput);
+    showStatus('Enter your Jina API key under Fetching & API keys first', 'error');
+    return false;
+  }
+
   function setKey(name, value) {
     state.keys[name] = value;
-    writeSecret(name === 'jina' ? 'apiKey' : 'anthropicKey', value);
+    if (name === 'jina') {
+      writeSecret('apiKey', value);
+      updateJinaKeyGate();
+      return;
+    }
+    const provider = LLM_PROVIDERS[name];
+    if (provider) writeSecret(provider.keyStorage, value);
+    renderSavedKeysHint();
   }
 
   function setRememberKeys(remember) {
     state.rememberKeys = remember;
     writeStorage('rememberKeys', String(remember));
     writeSecret('apiKey', state.keys.jina);
-    writeSecret('anthropicKey', state.keys.anthropic);
+    Object.values(LLM_PROVIDERS).forEach((provider) => {
+      writeSecret(provider.keyStorage, state.keys[provider.id]);
+    });
+  }
+
+  function renderSavedKeysHint() {
+    if (!elements.savedKeysHint) return;
+    const saved = Object.values(LLM_PROVIDERS)
+      .filter((provider) => state.keys[provider.id].trim().length > 0)
+      .map((provider) => provider.shortName);
+    elements.savedKeysHint.textContent = saved.length ? `Saved: ${saved.join(', ')}` : '';
+  }
+
+  function renderLlmSettings() {
+    const provider = activeProvider();
+    const model = activeCountModel();
+    state.countModel = model;
+
+    if (elements.llmProviderSelect) elements.llmProviderSelect.value = provider.id;
+    if (elements.promptProvider) elements.promptProvider.value = provider.id;
+    if (elements.llmKeyLabel) elements.llmKeyLabel.textContent = provider.keyLabel;
+    if (elements.llmKeyInput) {
+      elements.llmKeyInput.placeholder = provider.keyPlaceholder;
+      if (document.activeElement !== elements.llmKeyInput) {
+        elements.llmKeyInput.value = state.keys[provider.id] || '';
+      }
+    }
+    if (elements.llmKeyHelp) {
+      elements.llmKeyHelp.textContent = provider.supportsExactCount
+        ? `Used to run prompts and count tokens. Sent only to ${provider.endpointHost}.`
+        : `Used to run prompts directly. Sent only to ${provider.endpointHost}.`;
+    }
+    if (elements.countModelsList) {
+      elements.countModelsList.replaceChildren(...provider.models.map((name) => el('option', { value: name })));
+    }
+    if (elements.countModelInput && document.activeElement !== elements.countModelInput) {
+      elements.countModelInput.value = model;
+    }
+    if (elements.promptModel && document.activeElement !== elements.promptModel) {
+      elements.promptModel.value = model;
+    }
+    if (elements.llmModelHelp) {
+      elements.llmModelHelp.textContent = provider.supportsExactCount
+        ? `Used for running prompts and exact ${provider.shortName} token counts.`
+        : `Used for running prompts with ${provider.shortName} (token counts are estimated locally).`;
+    }
+    renderSavedKeysHint();
+  }
+
+  function setLlmProvider(providerId) {
+    state.llmProvider = normaliseLlmProvider(providerId);
+    writeStorage('llmProvider', state.llmProvider === DEFAULT_LLM_PROVIDER ? null : state.llmProvider);
+    renderLlmSettings();
+    if (state.result) {
+      renderMasthead();
+      if (state.activeTab === 'prompt') renderPromptView();
+    }
+  }
+
+  function setCountModel(value) {
+    const provider = activeProvider();
+    const trimmed = (value || '').trim() || provider.defaultModel;
+    state.llmModels[provider.id] = trimmed;
+    state.countModel = trimmed;
+    writeStorage('llmModels', JSON.stringify(state.llmModels));
+    writeStorage('countModel', null);
+    renderLlmSettings();
+    if (state.result) {
+      renderMasthead();
+      if (state.activeTab === 'prompt') renderPromptView();
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -1658,13 +1874,16 @@
     let estimate = `≈ ${formatTokenRange(stats.tokenRange)} estimated`;
     if (curated.isPartial) estimate += ` for ${curated.includedSections} of ${curated.totalSections} sections`;
     else if (result.jinaTokens) estimate += `; Jina counted ${formatCount(result.jinaTokens)}`;
+    const provider = activeProvider();
     const exact = cachedCount(curated.content);
     meta.push(['Tokens', [
       estimate,
       ' ',
       exact
-        ? el('span', { className: 'token-exact', title: 'Counted by Anthropic’s token-counting API; may include a few tokens of message overhead' }, `${formatCount(exact.tokens)} with ${exact.model}`)
-        : el('button', { type: 'button', className: 'reader-btn reader-btn-sm token-count-btn', dataset: { countDoc: '' }, title: `Exact count with ${state.countModel} (needs an Anthropic API key)` }, 'Count with Claude'),
+        ? el('span', { className: 'token-exact', title: `Counted by ${provider.name}’s token-counting API; may include a few tokens of message overhead` }, `${formatCount(exact.tokens)} with ${exact.model}`)
+        : (provider.supportsExactCount
+          ? el('button', { type: 'button', className: 'reader-btn reader-btn-sm token-count-btn', dataset: { countDoc: '' }, title: `Exact count with ${state.countModel} (needs a ${provider.name} API key)` }, `Count with ${provider.shortName}`)
+          : null),
     ]]);
     meta.push(['Format', FORMAT_LABELS[result.format]]);
 
@@ -2286,15 +2505,13 @@
       return { title: 'The Reader API rejected the request', hint: 'Check the URL and any CSS selectors under Cleaning, then try again.', detail };
     }
     if (status === 401) {
-      return hasKey
-        ? { title: 'Your API key wasn’t accepted', hint: 'Check the key under Fetching & API keys, or clear it to use the free tier.', detail }
-        : { title: 'The Reader API asked for an API key', hint: 'Add a Jina API key under Fetching & API keys, then try again.', detail };
+      return { title: 'Your Jina API key wasn’t accepted', hint: 'Check your Jina API key under Fetching & API keys, then try again.', detail };
     }
     if (status === 402) {
-      return { title: 'Your Jina account is out of credit', hint: 'Top up your Jina balance, or clear the API key under Fetching & API keys to use the free tier.', detail };
+      return { title: 'Your Jina account is out of credit', hint: 'Top up your Jina balance or switch to another Jina API key under Fetching & API keys.', detail };
     }
     if (status === 403) {
-      return { title: 'The Reader API refused this request', hint: 'Your Jina plan may not allow it. Check your account, or clear the API key to use the free tier.', detail };
+      return { title: 'The Reader API refused this request', hint: 'Your Jina plan may not allow this request. Check your Jina account and API key.', detail };
     }
     if (status === 422) {
       return { title: 'The page couldn’t be read', hint: 'The site may be down or blocking automated readers, or your target selector may not match anything. Try a Wait For selector, a longer timeout, or no selector.', detail };
@@ -2302,7 +2519,7 @@
     if (status === 429) {
       return {
         title: 'Too many requests',
-        hint: hasKey ? 'Wait a minute, then try again.' : 'Wait a minute, then try again. Adding a Jina API key under Fetching & API keys raises the limit.',
+        hint: 'Your Jina API key hit its rate limit. Wait a minute, then try again.',
         detail,
       };
     }
@@ -2328,7 +2545,8 @@
       'X-Timeout': String(o.timeout),
     };
     const key = state.keys.jina.trim();
-    if (key) headers.Authorization = `Bearer ${key}`;
+    if (!key) throw new Error('Jina API key is required');
+    headers.Authorization = `Bearer ${key}`;
     if (o.targetSelector) headers['X-Target-Selector'] = o.targetSelector;
     if (o.removeSelector) headers['X-Remove-Selector'] = o.removeSelector;
     if (o.waitForSelector) headers['X-Wait-For-Selector'] = o.waitForSelector;
@@ -2406,6 +2624,8 @@
   function installResult({ result, model }) {
     state.result = result;
     state.model = model;
+    abortPromptRun();
+    state.promptRun = { running: false, controller: null, providerId: '', model: '', text: '', reasoning: '', error: '', usage: null };
     state.screen = 'document';
     state.compare = null;
     state.earlierCopies = [];
@@ -2419,6 +2639,7 @@
   }
 
   async function fetchWebsite(targetUrl = state.url, { noCache = false } = {}) {
+    if (!requireJinaKey()) return;
     let finalUrl = (targetUrl || '').trim();
     if (!finalUrl) {
       showStatus('Enter a website URL first', 'error');
@@ -2478,6 +2699,7 @@
   }
 
   async function runFetch(payload, { noCache = false } = {}) {
+    if (!requireJinaKey()) return;
     state.lastPayload = payload;
     abortActiveRequest('superseded');
 
@@ -2691,6 +2913,8 @@
       clearBatch();
       return;
     }
+    abortPromptRun();
+    state.promptRun = { running: false, controller: null, providerId: '', model: '', text: '', reasoning: '', error: '', usage: null };
     state.result = null;
     state.model = null;
     state.excluded = new Set();
@@ -3085,37 +3309,48 @@ ${bodyHtml}
   }
 
   // ---------------------------------------------------------------------------
-  // Exact token counts via Anthropic's token-counting API (free; needs the user's own key)
+  // Exact token counts & prompt execution across Claude, OpenAI, DeepSeek, Kimi
   // ---------------------------------------------------------------------------
   function countCacheKey(text) {
-    return `${state.countModel}|${text.length}|${hashString(text)}`;
+    return `${state.llmProvider}|${state.countModel}|${text.length}|${hashString(text)}`;
   }
 
   function cachedCount(text) {
     return state.tokenCounts.get(countCacheKey(text)) || null;
   }
 
-  function describeCountError(status, body) {
-    let message = '';
+  function extractLlmErrorMessage(body) {
     try {
       const json = JSON.parse(body);
-      message = (json.error && json.error.message) || json.message || '';
+      return (json.error && json.error.message) || json.message || '';
     } catch {
-      message = '';
+      return '';
     }
-    if (status === 401) return 'Anthropic didn’t accept the API key. Check it under Fetching & API keys.';
-    if (status === 403) return 'This Anthropic API key isn’t allowed to count tokens.';
-    if (status === 404 || (status === 400 && /model/i.test(message))) return `Anthropic doesn’t recognise the model “${state.countModel}”. Check the model name under Fetching & API keys.`;
-    if (status === 413) return 'This text is too large to count in one request.';
-    if (status === 429) return 'Anthropic’s token-counting rate limit was reached. Try again in a moment.';
-    return message ? `Token count failed: ${truncate(message, 160)}` : `Token count failed (HTTP ${status}).`;
+  }
+
+  function describeLlmError(provider, status, body, actionLabel = 'request') {
+    const message = extractLlmErrorMessage(body);
+    if (status === 401) return `${provider.name} didn’t accept the API key. Check it under Fetching & API keys.`;
+    if (status === 402) return `${provider.name} reported insufficient credit or quota.`;
+    if (status === 403) return `This ${provider.name} API key isn’t allowed to perform this ${actionLabel}.`;
+    if (status === 404 || (status === 400 && /model/i.test(message))) {
+      return `${provider.name} doesn’t recognise the model “${state.countModel}”. Check the model name.`;
+    }
+    if (status === 413) return 'This text is too large for one request.';
+    if (status === 429) return `${provider.name}’s rate limit was reached. Try again in a moment.`;
+    return message ? `${provider.shortName} ${actionLabel} failed: ${truncate(message, 160)}` : `${provider.shortName} ${actionLabel} failed (HTTP ${status}).`;
   }
 
   async function countTokensExactly(text) {
-    const key = state.keys.anthropic.trim();
+    const provider = activeProvider();
+    if (!provider.supportsExactCount || !provider.countUrl) {
+      showStatus(`Exact token counting API isn’t available for ${provider.shortName}; showing estimate.`);
+      return null;
+    }
+    const key = (state.keys[provider.id] || '').trim();
     if (!key) {
-      revealOption(elements.anthropicKeyInput);
-      showStatus('Add an Anthropic API key to count tokens exactly', 'error');
+      revealOption(elements.llmKeyInput);
+      showStatus(`Add a ${provider.name} API key to count tokens exactly`, 'error');
       return null;
     }
     const cacheKey = countCacheKey(text);
@@ -3123,37 +3358,47 @@ ${bodyHtml}
     if (state.countsInFlight.has(cacheKey)) return null;
     state.countsInFlight.add(cacheKey);
     try {
-      const response = await fetch(ANTHROPIC_COUNT_URL, {
-        method: 'POST',
-        headers: {
+      const headers = provider.id === 'claude'
+        ? {
           'content-type': 'application/json',
           'x-api-key': key,
           'anthropic-version': ANTHROPIC_VERSION,
-          // Anthropic's opt-in for calls made directly from a browser with the user's own key.
           'anthropic-dangerous-direct-browser-access': 'true',
-        },
+        }
+        : {
+          'content-type': 'application/json',
+          Authorization: `Bearer ${key}`,
+        };
+      const response = await fetch(provider.countUrl, {
+        method: 'POST',
+        headers,
         body: JSON.stringify({ model: state.countModel, messages: [{ role: 'user', content: text }] }),
       });
       const body = await response.text();
       if (!response.ok) {
-        showStatus(describeCountError(response.status, body), 'error');
+        showStatus(describeLlmError(provider, response.status, body, 'token count'), 'error');
         return null;
       }
       let tokens = NaN;
       try {
-        tokens = Number(JSON.parse(body).input_tokens);
+        const parsed = JSON.parse(body);
+        tokens = Number(
+          provider.id === 'claude'
+            ? parsed.input_tokens
+            : (parsed.data && parsed.data.total_tokens !== undefined ? parsed.data.total_tokens : parsed.total_tokens),
+        );
       } catch {
         tokens = NaN;
       }
       if (!Number.isFinite(tokens)) {
-        showStatus('Anthropic returned an unexpected response to the token count.', 'error');
+        showStatus(`${provider.shortName} returned an unexpected response to the token count.`, 'error');
         return null;
       }
-      const counted = { tokens, model: state.countModel };
+      const counted = { tokens, model: state.countModel, provider: provider.shortName };
       state.tokenCounts.set(cacheKey, counted);
       return counted;
     } catch {
-      showStatus('Couldn’t reach Anthropic’s API. Check your connection or content blocker.', 'error');
+      showStatus(`Couldn’t reach ${provider.endpointHost}. Check your connection or content blocker.`, 'error');
       return null;
     } finally {
       state.countsInFlight.delete(cacheKey);
@@ -3175,6 +3420,217 @@ ${bodyHtml}
     runCount(button, getCurated().content, () => {
       if (state.result) renderMasthead();
     });
+  }
+
+  async function readSseStream(response, onEvent) {
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const blocks = buffer.split(/\r?\n\r?\n/);
+      buffer = blocks.pop() || '';
+      for (const block of blocks) {
+        const dataLines = block.split(/\r?\n/)
+          .filter((line) => line.startsWith('data:'))
+          .map((line) => line.slice(5).trimStart());
+        if (!dataLines.length) continue;
+        const payload = dataLines.join('\n').trim();
+        if (!payload || payload === '[DONE]') continue;
+        try {
+          onEvent(JSON.parse(payload));
+        } catch {
+          // Ignore malformed/keepalive SSE frames
+        }
+      }
+    }
+  }
+
+  function abortPromptRun() {
+    if (state.promptRun && state.promptRun.controller) {
+      try {
+        state.promptRun.controller.abort();
+      } catch {
+        // ignore
+      }
+      state.promptRun.controller = null;
+      state.promptRun.running = false;
+    }
+  }
+
+  function renderPromptResponse() {
+    const run = state.promptRun;
+    const hasOutput = Boolean(run.running || run.text || run.reasoning || run.error);
+    elements.promptResponseWrap.classList.toggle('hidden', !hasOutput);
+    if (!hasOutput) return;
+
+    const providerLabel = LLM_PROVIDERS[run.providerId] ? LLM_PROVIDERS[run.providerId].shortName : 'LLM';
+    elements.promptResponseTitle.textContent = run.running
+      ? `Running with ${providerLabel} (${run.model})…`
+      : `${providerLabel} (${run.model})`;
+
+    const usageParts = [];
+    if (run.usage) {
+      if (Number.isFinite(run.usage.input)) usageParts.push(`${formatCount(run.usage.input)} in`);
+      if (Number.isFinite(run.usage.output)) usageParts.push(`${formatCount(run.usage.output)} out`);
+    }
+    elements.promptResponseUsage.textContent = usageParts.join(' / ');
+
+    elements.promptResponseReasoning.classList.toggle('hidden', !run.reasoning);
+    if (run.reasoning) elements.promptResponseReasoning.textContent = `Reasoning:\n${run.reasoning}`;
+
+    elements.promptResponseBody.classList.toggle('is-error', Boolean(run.error));
+    if (run.error) {
+      elements.promptResponseBody.textContent = run.error;
+    } else if (run.text) {
+      elements.promptResponseBody.innerHTML = renderMarkdownToSafeHtml(run.text, 'about:blank');
+    } else {
+      elements.promptResponseBody.textContent = 'Waiting for response…';
+    }
+    elements.btnCopyResponse.disabled = !run.text;
+  }
+
+  async function runPromptWithLlm() {
+    if (state.promptRun.running) {
+      abortPromptRun();
+      renderPromptPreview();
+      renderPromptResponse();
+      showStatus('Prompt run stopped');
+      return;
+    }
+    if (!state.result) return;
+    if (usesPlaceholder(promptInstructions(), 'question') && !state.prompt.question.trim()) {
+      elements.promptQuestion.focus();
+      showStatus('Add your question first', 'error');
+      return;
+    }
+    const provider = activeProvider();
+    const key = (state.keys[provider.id] || '').trim();
+    if (!key) {
+      revealOption(elements.llmKeyInput);
+      showStatus(`Enter your ${provider.name} API key under Fetching & API keys first`, 'error');
+      return;
+    }
+
+    const prompt = buildPrompt();
+    const model = activeCountModel();
+    const controller = new AbortController();
+    state.promptRun = {
+      running: true,
+      controller,
+      providerId: provider.id,
+      model,
+      text: '',
+      reasoning: '',
+      error: '',
+      usage: null,
+    };
+    renderPromptPreview();
+    renderPromptResponse();
+
+    let renderPending = false;
+    const scheduleResponseRender = () => {
+      if (renderPending) return;
+      renderPending = true;
+      requestAnimationFrame(() => {
+        renderPending = false;
+        renderPromptResponse();
+      });
+    };
+
+    try {
+      const headers = provider.id === 'claude'
+        ? {
+          'content-type': 'application/json',
+          'x-api-key': key,
+          'anthropic-version': ANTHROPIC_VERSION,
+          'anthropic-dangerous-direct-browser-access': 'true',
+        }
+        : {
+          'content-type': 'application/json',
+          Authorization: `Bearer ${key}`,
+        };
+      const payload = provider.id === 'claude'
+        ? { model, max_tokens: 4096, stream: true, messages: [{ role: 'user', content: prompt }] }
+        : {
+          model,
+          stream: true,
+          ...(provider.id === 'openai' || provider.id === 'deepseek' ? { stream_options: { include_usage: true } } : {}),
+          messages: [{ role: 'user', content: prompt }],
+        };
+
+      const response = await fetch(provider.chatUrl, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(payload),
+        signal: controller.signal,
+      });
+
+      if (!response.ok) {
+        const body = await response.text();
+        state.promptRun.error = describeLlmError(provider, response.status, body, 'request');
+        showStatus(state.promptRun.error, 'error');
+        return;
+      }
+
+      const contentType = response.headers.get('content-type') || '';
+      if (contentType.includes('text/event-stream') && response.body) {
+        await readSseStream(response, (ev) => {
+          if (provider.id === 'claude') {
+            if (ev.type === 'message_start' && ev.message && ev.message.usage) {
+              state.promptRun.usage = { input: Number(ev.message.usage.input_tokens) };
+            } else if (ev.type === 'content_block_delta' && ev.delta) {
+              if (ev.delta.type === 'text_delta' && ev.delta.text) state.promptRun.text += ev.delta.text;
+              if (ev.delta.type === 'thinking_delta' && ev.delta.thinking) state.promptRun.reasoning += ev.delta.thinking;
+            } else if (ev.type === 'message_delta' && ev.usage) {
+              state.promptRun.usage = { ...(state.promptRun.usage || {}), output: Number(ev.usage.output_tokens) };
+            } else if (ev.type === 'error' && ev.error && ev.error.message) {
+              state.promptRun.error = ev.error.message;
+            }
+          } else {
+            const choice = ev.choices && ev.choices[0];
+            if (choice && choice.delta) {
+              if (choice.delta.content) state.promptRun.text += choice.delta.content;
+              if (choice.delta.reasoning_content) state.promptRun.reasoning += choice.delta.reasoning_content;
+            }
+            if (ev.usage) {
+              state.promptRun.usage = {
+                input: Number(ev.usage.prompt_tokens),
+                output: Number(ev.usage.completion_tokens),
+              };
+            }
+          }
+          scheduleResponseRender();
+        });
+      } else {
+        const json = await response.json();
+        if (provider.id === 'claude') {
+          state.promptRun.text = (json.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('');
+          if (json.usage) state.promptRun.usage = { input: Number(json.usage.input_tokens), output: Number(json.usage.output_tokens) };
+        } else {
+          const msg = json.choices && json.choices[0] && json.choices[0].message;
+          state.promptRun.text = (msg && msg.content) || '';
+          state.promptRun.reasoning = (msg && msg.reasoning_content) || '';
+          if (json.usage) state.promptRun.usage = { input: Number(json.usage.prompt_tokens), output: Number(json.usage.completion_tokens) };
+        }
+      }
+      if (!state.promptRun.error && state.promptRun.text) {
+        showStatus(`Completed with ${provider.shortName} (${model})`);
+      }
+    } catch (err) {
+      if (controller.signal.aborted) return;
+      state.promptRun.error = `Couldn’t reach ${provider.endpointHost}. Check your connection or browser content blocker.`;
+      showStatus(state.promptRun.error, 'error');
+    } finally {
+      if (state.promptRun.controller === controller) {
+        state.promptRun.running = false;
+        state.promptRun.controller = null;
+        renderPromptPreview();
+        renderPromptResponse();
+      }
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -3261,14 +3717,17 @@ ${bodyHtml}
       : [instructionNode, '\n\n', ...docNodes];
     elements.promptPreview.replaceChildren(...children);
 
+    const provider = activeProvider();
     const prompt = buildPrompt();
     const exact = cachedCount(prompt);
     const tokenNodes = [el('span', null, `≈ ${formatTokenRange(estimateTokenRange(prompt))} tokens (estimate)`)];
     if (exact) tokenNodes.push(el('span', { className: 'token-exact' }, `${formatCount(exact.tokens)} with ${exact.model}`));
     elements.promptTokens.replaceChildren(...tokenNodes);
-    elements.btnCountPrompt.classList.toggle('hidden', Boolean(exact));
+    elements.btnCountPrompt.classList.toggle('hidden', !provider.supportsExactCount || Boolean(exact));
     elements.btnCountPrompt.disabled = false;
-    elements.btnCountPrompt.textContent = 'Count with Claude';
+    elements.btnCountPrompt.textContent = `Count with ${provider.shortName}`;
+    elements.btnRunPrompt.textContent = state.promptRun.running ? 'Stop' : `Run with ${provider.shortName}`;
+    renderPromptResponse();
   }
 
   function updatePrompt(changes, { save = false } = {}) {
@@ -3444,6 +3903,7 @@ ${bodyHtml}
 
   function convertHtml() {
     if (!state.htmlInput.trim()) return;
+    if (!requireJinaKey()) return;
     let baseUrl = state.htmlBase.trim();
     if (baseUrl) {
       if (!/^https?:\/\//i.test(baseUrl)) baseUrl = `https://${baseUrl}`;
@@ -3462,6 +3922,7 @@ ${bodyHtml}
     const { file } = state;
     if (!file) return;
     if (file.kind === 'local') openLocalFile(file);
+    else if (!requireJinaKey()) return;
     else if (file.kind === 'html') runFetch({ kind: 'html', html: file.text, baseUrl: '', label: file.name });
     else runFetch({ kind: 'file', name: file.name, size: file.size, isPdf: file.isPdf, base64: file.base64, pages: elements.filePagesInput.value.trim() });
   }
@@ -3909,6 +4370,7 @@ ${bodyHtml}
   }
 
   function startBatch() {
+    if (!requireJinaKey()) return;
     const { urls } = batchParse();
     if (!urls.length) {
       showStatus('Add at least one URL to fetch', 'error');
@@ -4057,6 +4519,7 @@ ${bodyHtml}
   }
 
   function retryBatch() {
+    if (!requireJinaKey()) return;
     const { batch } = state;
     if (!batch || batch.running) return;
     const again = batch.items.filter((item) => item.status === 'failed' || item.status === 'cancelled');
@@ -4782,23 +5245,16 @@ ${bodyHtml}
       toggle.addEventListener('click', () => setAccordionOpen(toggle, body, toggle.getAttribute('aria-expanded') !== 'true'));
     });
 
-    // Keys and token counting
+    // Keys and LLM provider / model settings
     elements.apiKeyInput.value = state.keys.jina;
     elements.apiKeyInput.addEventListener('input', (e) => setKey('jina', e.target.value));
-    elements.anthropicKeyInput.value = state.keys.anthropic;
-    elements.anthropicKeyInput.addEventListener('input', (e) => setKey('anthropic', e.target.value));
+    elements.llmProviderSelect.addEventListener('change', (e) => setLlmProvider(e.target.value));
+    elements.llmKeyInput.addEventListener('input', (e) => setKey(state.llmProvider, e.target.value));
     elements.rememberKeysInput.checked = state.rememberKeys;
     elements.rememberKeysInput.addEventListener('change', (e) => setRememberKeys(e.target.checked));
-    elements.countModelInput.value = state.countModel;
-    elements.countModelInput.addEventListener('change', (e) => {
-      state.countModel = e.target.value.trim() || DEFAULT_COUNT_MODEL;
-      e.target.value = state.countModel;
-      writeStorage('countModel', state.countModel === DEFAULT_COUNT_MODEL ? null : state.countModel);
-      if (state.result) {
-        renderMasthead();
-        if (state.activeTab === 'prompt') renderPromptView();
-      }
-    });
+    elements.countModelInput.addEventListener('change', (e) => setCountModel(e.target.value));
+    elements.btnFocusJinaKey?.addEventListener('click', () => revealOption(elements.apiKeyInput));
+    elements.btnEmptyEnterKey?.addEventListener('click', () => revealOption(elements.apiKeyInput));
   }
 
   function initPromptEvents() {
@@ -4808,6 +5264,8 @@ ${bodyHtml}
       previewTimer = setTimeout(renderPromptView, 120);
     };
     elements.promptTemplate.addEventListener('change', (e) => updatePrompt({ templateId: e.target.value, instructions: null }, { save: true }));
+    elements.promptProvider.addEventListener('change', (e) => setLlmProvider(e.target.value));
+    elements.promptModel.addEventListener('change', (e) => setCountModel(e.target.value));
     elements.promptInstructions.addEventListener('input', (e) => {
       const text = e.target.value;
       state.prompt.instructions = text === templateById(state.prompt.templateId).text ? null : text;
@@ -4840,6 +5298,18 @@ ${bodyHtml}
     elements.btnPromptDelete.addEventListener('click', deleteCurrentTemplate);
     elements.btnCopyPrompt.addEventListener('click', copyPrompt);
     elements.btnCountPrompt.addEventListener('click', () => runCount(elements.btnCountPrompt, buildPrompt(), renderPromptView));
+    elements.btnRunPrompt.addEventListener('click', runPromptWithLlm);
+    elements.btnCopyResponse.addEventListener('click', async () => {
+      if (!state.promptRun.text) return;
+      const ok = await copyText(state.promptRun.text);
+      showStatus(ok ? 'Copied response to clipboard' : 'Couldn’t copy. Your browser blocked clipboard access.', ok ? 'ok' : 'error');
+    });
+    elements.btnClearResponse.addEventListener('click', () => {
+      abortPromptRun();
+      state.promptRun = { running: false, controller: null, providerId: '', model: '', text: '', reasoning: '', error: '', usage: null };
+      renderPromptPreview();
+      renderPromptResponse();
+    });
   }
 
   function initPhase3Events() {
@@ -5182,7 +5652,9 @@ ${bodyHtml}
     if (!Lib) Lib = window.FetchStudioLib || null;
     installSanitizerHooks();
     state.keys.jina = readSecret('apiKey');
-    state.keys.anthropic = readSecret('anthropicKey');
+    Object.values(LLM_PROVIDERS).forEach((provider) => {
+      state.keys[provider.id] = readSecret(provider.keyStorage);
+    });
     // Ensure "Back to Tools" link is visible
     if (elements.backLink) {
       if (window.location.protocol === 'file:') elements.backLink.classList.add('hidden');
@@ -5191,12 +5663,17 @@ ${bodyHtml}
     setApiStatus('idle', 'Ready');
     renderOptionControls();
     renderOptionChips();
+    renderLlmSettings();
     renderPromptTemplateOptions();
     renderSourceMode();
     setupBookmarklet();
     applyReaderSettings();
     updateUrlUI();
     updateFormatUI(state.format);
+    updateJinaKeyGate();
+    if (!hasJinaKey()) {
+      setAccordionOpen(elements.advancedToggle, elements.advancedBody, true);
+    }
     applySplit(state.splitPercent);
     initResizer();
     if (elements.workspace && !elements.workspace.dataset.eventsBound) {
@@ -5223,6 +5700,9 @@ ${bodyHtml}
     document.documentElement.classList.remove('fetch-website-active');
     if (typeof cancelFetch === 'function') {
       try { cancelFetch(); } catch {}
+    }
+    if (typeof abortPromptRun === 'function') {
+      try { abortPromptRun(); } catch {}
     }
   }
 

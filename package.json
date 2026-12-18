@@ -1,0 +1,25 @@
+{
+  "name": "fetch-website",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Standalone TypeScript studio to fetch, parse and convert webpages into LLM-ready Markdown, HTML or plain text.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "browserslist": [
+    "defaults"
+  ],
+  "dependencies": {
+    "dompurify": "^3.2.4",
+    "marked": "^15.0.7"
+  },
+  "devDependencies": {
+    "@types/dompurify": "^3.2.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7"
+  }
+}

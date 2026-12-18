@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fetch Website — URL to LLM-Optimised Markdown, HTML &amp; Text</title>
+    <meta
+      name="description"
+      content="Fetch, parse and convert any webpage URL into clean, LLM-ready Markdown, HTML or plain text with side-by-side live preview, chunking, diffing and extraction controls."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+<script is:inline src="https://cdn.jsdelivr.net/npm/dompurify@3.4.16/dist/purify.min.js" integrity="sha384-a7SzOxErzJ3ZpQz0zJ32d67dSitNzPcbfybc/ykU9KJhMgZkwqfSxlhhdJRS+XGL" crossorigin="anonymous"></script>
+
+  <div class="app-container">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="title-group">
+          <h1 class="app-title">Fetch Website</h1>
+          <span class="app-subtitle" id="header-meta">URL to LLM-Optimised Markdown, HTML &amp; Text</span>
+        </div>
+        <button type="button" class="btn btn-sm history-btn" id="btn-history" aria-haspopup="dialog" aria-expanded="false" aria-controls="history-drawer" title="Saved fetches">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/><polyline points="12 7 12 12 15 14"/></svg>
+          History
+          <span class="btn-badge hidden" id="history-count"></span>
+        </button>
+        <button type="button" class="btn btn-sm" id="btn-about" title="About Fetch Website">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          About
+        </button>
+      </div>
+
+      <!-- View Switcher -->
+      <div class="header-center">
+        <div role="group" aria-label="View mode" class="segmented-control">
+          <button type="button" class="segment-btn active" data-view="split" id="view-split-btn" aria-pressed="true">Split View</button>
+          <button type="button" class="segment-btn" data-view="input" id="view-input-btn" aria-pressed="false">Input</button>
+          <button type="button" class="segment-btn" data-view="output" id="view-output-btn" aria-pressed="false">Output</button>
+        </div>
+      </div>
+
+      <!-- Header Right: Toast / Notifications -->
+      <div class="header-right">
+        <div id="status-toast" class="status-toast hidden" role="status" aria-live="polite"></div>
+      </div>
+    </header>
+
+    <!-- Main Studio Workspace (Split View) -->
+    <div class="workspace" id="workspace">
+      <!-- LEFT PANEL: INPUT & SCRAPING CONTROLS -->
+      <section class="panel panel-input" id="panel-input">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <h2 class="panel-title" id="panel-input-title">Target URL</h2>
+            <span class="panel-meta" id="url-length-tag">empty</span>
+          </div>
+          <div class="panel-actions" id="url-tools">
+            <button type="button" class="btn btn-sm" id="btn-paste" title="Paste URL from clipboard">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+              Paste
+            </button>
+            <select id="sample-select" class="select-sm" aria-label="Load a sample website">
+              <option value="" disabled selected>Samples</option>
+              <option value="https://en.wikipedia.org/wiki/Markdown">Wikipedia: Markdown</option>
+              <option value="https://docs.github.com/en/get-started/writing-on-github">GitHub Docs</option>
+              <option value="https://news.ycombinator.com">Hacker News</option>
+              <option value="https://developer.mozilla.org/en-US/docs/Web/HTML">MDN Web Docs</option>
+            </select>
+            <button type="button" class="btn btn-sm" id="btn-clear-url" title="Clear URL" disabled>Clear</button>
+          </div>
+        </div>
+
+        <div class="panel-body">
+          <!-- Source: what to read -->
+          <div class="setting-options source-modes" role="group" aria-label="Source">
+            <button type="button" data-source-mode="url" aria-pressed="true">Web page</button>
+            <button type="button" data-source-mode="batch" aria-pressed="false">Batch</button>
+            <button type="button" data-source-mode="html" aria-pressed="false">HTML</button>
+            <button type="button" data-source-mode="file" aria-pressed="false">File</button>
+          </div>
+
+          <!-- Primary URL Input -->
+          <div class="form-group source-section" id="source-url">
+            <div class="label-row">
+              <label for="url-input" class="form-label">Website Address</label>
+              <a href="#" target="_blank" rel="noopener noreferrer" id="url-visit-link" class="visit-link hidden">
+                Visit
+                <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              </a>
+            </div>
+            <div class="input-with-icon">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              <input type="url" id="url-input" class="text-input" placeholder="https://example.com/article..." autocomplete="off" />
+            </div>
+          </div>
+
+          <!-- Batch: many URLs -->
+          <div class="form-group source-section hidden" id="source-batch">
+            <label for="batch-input" class="form-label">Pages to fetch</label>
+            <textarea id="batch-input" class="text-area" rows="7" placeholder="One URL per line, or paste a sitemap’s XML" spellcheck="false"></textarea>
+            <p class="source-help" id="batch-summary" aria-live="polite">Up to 100 pages, fetched two at a time.</p>
+          </div>
+
+          <!-- Pasted HTML -->
+          <div class="form-group source-section hidden" id="source-html">
+            <label for="html-input" class="form-label">HTML to convert</label>
+            <textarea id="html-input" class="text-area" rows="7" placeholder="&lt;article&gt;…&lt;/article&gt;" spellcheck="false"></textarea>
+            <label for="html-base-input" class="sub-label source-sub-label">Page address (optional, for resolving links)</label>
+            <input type="url" id="html-base-input" class="text-input-sm" placeholder="https://example.com/the-page" spellcheck="false" />
+          </div>
+
+          <!-- File upload -->
+          <div class="form-group source-section hidden" id="source-file">
+            <span class="form-label">File to convert</span>
+            <div class="file-drop" id="file-drop">
+              <input type="file" id="file-input" class="visually-hidden" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.html,.htm,.md,.markdown,.txt" />
+              <p class="file-drop-text">Drop a file here or <button type="button" class="link-btn" id="btn-choose-file">choose one</button></p>
+              <p class="source-help">PDF, Word, Excel and PowerPoint are converted by Jina. HTML is converted too. Markdown and text open directly. Up to 10 MB.</p>
+            </div>
+            <div class="file-info hidden" id="file-info"></div>
+            <div class="sub-form-group hidden" id="file-pages-group">
+              <label for="file-pages-input" class="sub-label">Pages (optional)</label>
+              <input type="text" id="file-pages-input" class="text-input-sm" placeholder="e.g. 1-5, 8" spellcheck="false" />
+              <span class="help-text">Up to 35 pages. Leave empty for the whole document.</span>
+            </div>
+          </div>
+
+          <!-- Format Selector Buttons -->
+          <div class="form-group">
+            <span class="form-label" id="format-label">Output Format</span>
+            <div class="format-grid" role="group" aria-labelledby="format-label">
+              <button type="button" class="format-btn active" data-format="markdown" id="fmt-markdown" aria-pressed="true">Markdown (.md)</button>
+              <button type="button" class="format-btn" data-format="html" id="fmt-html" aria-pressed="false">HTML (.html)</button>
+              <button type="button" class="format-btn" data-format="text" id="fmt-text" aria-pressed="false">Plain Text (.txt)</button>
+            </div>
+            <p class="format-hint hidden" id="format-hint" aria-live="polite"></p>
+          </div>
+
+          <!-- Primary Fetch Action Button -->
+          <div class="form-group">
+            <button type="button" class="btn btn-primary" id="btn-fetch" disabled>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+              <span id="btn-fetch-text">Fetch Website</span>
+            </button>
+          </div>
+
+          <!-- Active fetch options: always visible, so a saved selector never filters results silently -->
+          <div class="active-options" id="active-options">
+            <div class="active-options-head">
+              <span class="active-options-title">Fetch options</span>
+              <button type="button" class="link-btn hidden" id="btn-reset-options">Reset all</button>
+            </div>
+            <ul class="option-chips hidden" id="option-chips" aria-label="Options in use"></ul>
+            <p class="active-options-empty" id="options-empty">Defaults: the whole page, with links and images kept.</p>
+          </div>
+
+          <!-- Cleaning: what the reader keeps -->
+          <div class="accordion" id="cleaning-accordion">
+            <button type="button" class="accordion-trigger" id="cleaning-toggle" aria-expanded="false" aria-controls="cleaning-body">
+              <span class="accordion-title">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                Cleaning
+              </span>
+              <svg class="accordion-chevron icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="accordion-content hidden" id="cleaning-body">
+              <div class="sub-form-group">
+                <label for="target-selector-input" class="sub-label">Keep only (CSS selector)</label>
+                <input type="text" id="target-selector-input" class="text-input-sm" placeholder="e.g. article, main, .post-content" spellcheck="false" />
+                <span class="help-text">Returns only the parts of the page that match.</span>
+              </div>
+
+              <div class="sub-form-group">
+                <label for="remove-selector-input" class="sub-label">Remove (CSS selector)</label>
+                <input type="text" id="remove-selector-input" class="text-input-sm" placeholder="e.g. nav, footer, .newsletter-signup" spellcheck="false" />
+                <div class="quick-adds" role="group" aria-label="Add common elements to remove">
+                  <button type="button" class="quick-add" data-add-remove="nav">+ nav</button>
+                  <button type="button" class="quick-add" data-add-remove="header">+ header</button>
+                  <button type="button" class="quick-add" data-add-remove="footer">+ footer</button>
+                  <button type="button" class="quick-add" data-add-remove="aside">+ aside</button>
+                </div>
+              </div>
+
+              <div class="sub-form-group">
+                <span class="sub-label" id="images-label">Images</span>
+                <div class="setting-options" role="group" aria-labelledby="images-label">
+                  <button type="button" data-option-choice="images" data-value="all" aria-pressed="true">Keep</button>
+                  <button type="button" data-option-choice="images" data-value="alt" aria-pressed="false">Alt text only</button>
+                  <button type="button" data-option-choice="images" data-value="none" aria-pressed="false">Remove</button>
+                </div>
+              </div>
+
+              <div class="sub-form-group">
+                <span class="sub-label" id="links-label">Links</span>
+                <div class="setting-options" role="group" aria-labelledby="links-label">
+                  <button type="button" data-option-choice="links" data-value="inline" aria-pressed="true">Inline</button>
+                  <button type="button" data-option-choice="links" data-value="end" aria-pressed="false">At the end</button>
+                  <button type="button" data-option-choice="links" data-value="text" aria-pressed="false">Text only</button>
+                  <button type="button" data-option-choice="links" data-value="none" aria-pressed="false">Remove</button>
+                </div>
+                <span class="help-text">“At the end” keeps URLs but moves them out of the prose. The Links tab lists every link either way.</span>
+              </div>
+
+              <label class="check-row">
+                <input type="checkbox" id="remove-overlay-input" />
+                <span>Remove pop-ups and cookie banners</span>
+              </label>
+
+              <div class="sub-form-group">
+                <label for="max-tokens-input" class="sub-label">Maximum length (tokens)</label>
+                <input type="number" id="max-tokens-input" class="text-input-sm" min="500" step="500" placeholder="No limit" />
+                <span class="help-text">Jina trims the content to this many of its tokens. Minimum 500.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fetching & API keys -->
+          <div class="accordion" id="advanced-accordion">
+            <button type="button" class="accordion-trigger" id="advanced-toggle" aria-expanded="false" aria-controls="advanced-body">
+              <span class="accordion-title">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                Fetching &amp; API keys
+              </span>
+              <svg class="accordion-chevron icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="accordion-content hidden" id="advanced-body">
+              <div class="sub-form-group">
+                <label for="wait-selector-input" class="sub-label">Wait for (CSS selector)</label>
+                <input type="text" id="wait-selector-input" class="text-input-sm" placeholder="e.g. .comments-loaded, #async-content" spellcheck="false" />
+                <span class="help-text">Waits for content that loads with JavaScript before reading the page.</span>
+              </div>
+
+              <div class="form-row-2">
+                <div class="sub-form-group">
+                  <label for="timeout-input" class="sub-label">Timeout (seconds)</label>
+                  <input type="number" id="timeout-input" class="text-input-sm" min="1" max="180" step="1" value="15" />
+                </div>
+                <div class="sub-form-group">
+                  <label for="engine-select" class="sub-label">Engine</label>
+                  <select id="engine-select" class="text-input-sm">
+                    <option value="auto">Automatic</option>
+                    <option value="browser">Browser (runs JavaScript)</option>
+                    <option value="direct">Direct (faster, no JavaScript)</option>
+                  </select>
+                </div>
+              </div>
+
+              <label class="check-row">
+                <input type="checkbox" id="no-cache-input" />
+                <span>Always fetch a fresh copy (skip Jina’s cache)</span>
+              </label>
+
+              <div class="sub-divider" role="separator"></div>
+
+              <div class="sub-form-group">
+                <label for="api-key-input" class="sub-label">Jina API key (optional)</label>
+                <input type="password" id="api-key-input" class="text-input-sm" placeholder="jina_..." autocomplete="off" spellcheck="false" />
+                <span class="help-text">Raises Jina’s rate limit. Sent only to r.jina.ai.</span>
+              </div>
+
+              <div class="sub-form-group">
+                <label for="anthropic-key-input" class="sub-label">Anthropic API key (optional)</label>
+                <input type="password" id="anthropic-key-input" class="text-input-sm" placeholder="sk-ant-..." autocomplete="off" spellcheck="false" />
+                <span class="help-text">Used only for exact Claude token counts. Sent only to api.anthropic.com.</span>
+              </div>
+
+              <div class="sub-form-group">
+                <label for="count-model-input" class="sub-label">Count tokens for model</label>
+                <input type="text" id="count-model-input" class="text-input-sm" list="count-models" spellcheck="false" />
+                <datalist id="count-models">
+                  <option value="claude-sonnet-5-5"></option>
+                  <option value="claude-opus-5-5"></option>
+                  <option value="claude-haiku-5-5"></option>
+                  <option value="claude-fable-5-1"></option>
+                </datalist>
+                <span class="help-text">Newer Claude models count more tokens for the same text, so pick the one you’ll use.</span>
+              </div>
+
+              <label class="check-row">
+                <input type="checkbox" id="remember-keys-input" />
+                <span>Remember API keys on this device</span>
+              </label>
+              <span class="help-text check-help">When off, keys are forgotten when you close this tab.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-footer">
+          <span class="engine-meta">Engine: <strong>r.jina.ai</strong></span>
+          <span class="api-status" id="api-status" data-tone="idle" role="status"><span class="status-dot" aria-hidden="true"></span> <span id="api-status-text">Ready</span></span>
+        </div>
+      </section>
+
+      <!-- DRAGGABLE SPLIT RESIZER -->
+      <div class="resizer" id="resizer" role="separator" aria-orientation="vertical" tabindex="0" title="Drag to resize panels (Double-click to reset)">
+        <div class="resizer-bar"></div>
+        <div class="resizer-handle"></div>
+      </div>
+
+      <!-- RIGHT PANEL: OUTPUT & PREVIEW -->
+      <section class="panel panel-output" id="panel-output">
+        <div class="panel-header">
+          <div class="output-header-left">
+            <h2 class="panel-title">Output</h2>
+
+            <!-- In-Document Search Box -->
+            <div class="search-wrap hidden" id="search-wrap">
+              <input type="search" id="search-input" class="search-input" placeholder="Search in output..." aria-label="Search within output" />
+              <span id="search-count" class="search-count" aria-live="polite">0/0</span>
+              <button type="button" class="btn btn-icon" id="search-prev-btn" title="Previous match (Shift+Enter)" aria-label="Previous match" disabled>&uarr;</button>
+              <button type="button" class="btn btn-icon" id="search-next-btn" title="Next match (Enter)" aria-label="Next match" disabled>&darr;</button>
+            </div>
+          </div>
+
+          <div class="panel-actions">
+            <div class="split-btn">
+              <button type="button" class="btn btn-sm split-main" id="btn-copy" title="Copy content to clipboard" disabled>
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copy
+                <span class="btn-badge hidden"></span>
+              </button>
+              <button type="button" class="btn btn-sm split-toggle" id="btn-copy-menu" aria-haspopup="menu" aria-expanded="false" aria-controls="copy-menu" aria-label="Choose copy format" title="Choose copy format" disabled>
+                <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="format-menu hidden" id="copy-menu" role="menu" aria-label="Copy format"></div>
+            </div>
+            <div class="split-btn">
+              <button type="button" class="btn btn-sm split-main" id="btn-export" title="Download formatted document" disabled>
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Export
+                <span class="btn-badge hidden"></span>
+              </button>
+              <button type="button" class="btn btn-sm split-toggle" id="btn-export-menu" aria-haspopup="menu" aria-expanded="false" aria-controls="export-menu" aria-label="Choose export format" title="Choose export format" disabled>
+                <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="format-menu hidden" id="export-menu" role="menu" aria-label="Export format"></div>
+            </div>
+            <button type="button" class="btn btn-sm" id="btn-share" title="Copy a link that reopens this page with the same options" aria-label="Copy shareable link" disabled>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            </button>
+            <button type="button" class="btn btn-sm" id="btn-clear-output" title="Clear output" aria-label="Clear output" disabled>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Document toolbar: tabs on the left, view tools on the right -->
+        <div class="doc-toolbar hidden" id="doc-toolbar">
+          <button type="button" class="tool-btn back-btn hidden" id="btn-back-to-batch">
+            <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+            <span id="back-to-batch-label">Batch</span>
+          </button>
+          <div class="doc-tabs" role="tablist" aria-label="Output views">
+            <button type="button" class="doc-tab" role="tab" id="tab-document" aria-selected="true" aria-controls="doc-layout">Document</button>
+            <button type="button" class="doc-tab" role="tab" id="tab-links" aria-selected="false" aria-controls="links-view" tabindex="-1">Links <span class="tab-count" id="links-count"></span></button>
+            <button type="button" class="doc-tab" role="tab" id="tab-images" aria-selected="false" aria-controls="images-view" tabindex="-1">Images <span class="tab-count" id="images-count"></span></button>
+            <button type="button" class="doc-tab" role="tab" id="tab-chunks" aria-selected="false" aria-controls="chunks-view" tabindex="-1">Chunks</button>
+            <button type="button" class="doc-tab" role="tab" id="tab-prompt" aria-selected="false" aria-controls="prompt-view" tabindex="-1">Prompt</button>
+          </div>
+          <div class="doc-tools">
+            <button type="button" class="tool-btn" id="btn-outline" aria-pressed="true" aria-controls="outline" title="Show or hide the outline">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="12" y1="18" x2="20" y2="18"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="7.5" cy="18" r="1"/></svg>
+              Outline
+            </button>
+            <div class="segmented-control-sm hidden" id="output-view-toggle" role="group" aria-label="Output view">
+              <button type="button" class="segment-btn-sm active" data-output-view="preview" id="toggle-preview" aria-pressed="true">
+                <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                Preview
+              </button>
+              <button type="button" class="segment-btn-sm" data-output-view="raw" id="toggle-raw" aria-pressed="false">
+                <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                Raw
+              </button>
+            </div>
+            <button type="button" class="tool-btn hidden" id="btn-wrap" aria-pressed="true" title="Wrap long lines">Wrap lines</button>
+            <div class="reader-settings-wrap">
+              <button type="button" class="tool-btn" id="btn-reader-settings" aria-expanded="false" aria-controls="reader-settings" aria-haspopup="true" title="Reading settings">
+                <span class="tool-glyph" aria-hidden="true">Aa</span>
+                <span class="visually-hidden">Reading settings</span>
+              </button>
+              <div class="reader-settings hidden" id="reader-settings" role="group" aria-label="Reading settings">
+                <div class="setting-row">
+                  <span class="setting-label" id="setting-theme">Theme</span>
+                  <div class="setting-options" role="group" aria-labelledby="setting-theme">
+                    <button type="button" data-setting="theme" data-value="night" aria-pressed="false">Night</button>
+                    <button type="button" data-setting="theme" data-value="paper" aria-pressed="false">Paper</button>
+                    <button type="button" data-setting="theme" data-value="sepia" aria-pressed="false">Sepia</button>
+                  </div>
+                </div>
+                <div class="setting-row">
+                  <span class="setting-label" id="setting-font">Typeface</span>
+                  <div class="setting-options" role="group" aria-labelledby="setting-font">
+                    <button type="button" data-setting="font" data-value="sans" aria-pressed="false">Sans</button>
+                    <button type="button" data-setting="font" data-value="serif" aria-pressed="false" class="serif-sample">Serif</button>
+                  </div>
+                </div>
+                <div class="setting-row">
+                  <span class="setting-label" id="setting-size">Text size</span>
+                  <div class="setting-options setting-stepper" role="group" aria-labelledby="setting-size">
+                    <button type="button" data-size-step="-1" aria-label="Smaller text">A−</button>
+                    <span class="setting-value" id="reader-size-value" aria-live="polite">16px</span>
+                    <button type="button" data-size-step="1" aria-label="Larger text">A+</button>
+                  </div>
+                </div>
+                <div class="setting-row">
+                  <span class="setting-label" id="setting-width">Line length</span>
+                  <div class="setting-options" role="group" aria-labelledby="setting-width">
+                    <button type="button" data-setting="width" data-value="narrow" aria-pressed="false">Narrow</button>
+                    <button type="button" data-setting="width" data-value="medium" aria-pressed="false">Medium</button>
+                    <button type="button" data-setting="width" data-value="wide" aria-pressed="false">Wide</button>
+                  </div>
+                </div>
+                <div class="setting-row">
+                  <span class="setting-label" id="setting-images">Images in preview</span>
+                  <div class="setting-options" role="group" aria-labelledby="setting-images">
+                    <button type="button" data-setting="images" data-value="show" aria-pressed="false">Show</button>
+                    <button type="button" data-setting="images" data-value="hide" aria-pressed="false">Hide</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Output Body Container -->
+        <div class="panel-body output-body" id="output-body">
+          <!-- Error Banner: lives in the output panel so it's visible in Split and Output views -->
+          <div id="output-error" class="error-banner hidden" role="alert">
+            <svg class="icon text-red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <div class="error-text-wrap">
+              <p class="error-title" id="error-title"></p>
+              <p class="error-desc" id="error-hint"></p>
+              <p class="error-detail hidden" id="error-detail"></p>
+              <p class="error-stale hidden" id="error-stale"></p>
+            </div>
+            <div class="error-actions">
+              <button type="button" class="btn btn-sm" id="btn-retry">Try again</button>
+              <button type="button" class="btn btn-icon" id="btn-dismiss-error" title="Dismiss" aria-label="Dismiss error">&times;</button>
+            </div>
+          </div>
+
+          <!-- Empty State -->
+          <div class="empty-state" id="empty-state">
+            <div class="empty-icon-wrap">
+              <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
+            </div>
+            <h3 class="empty-title">No Output Generated</h3>
+            <p class="empty-text">Enter a URL in the left pane and click &ldquo;Fetch Website&rdquo; or choose one of the sample sites.</p>
+            <div class="bookmarklet-tip" id="bookmarklet-tip">
+              <p class="empty-text bookmarklet-hosted"><strong>Tip:</strong> drag <a class="bookmarklet-link" href="#" draggable="true">Fetch this page</a> to your bookmarks bar, then click it on any page to open it here.</p>
+              <p class="empty-text bookmarklet-local hidden">The bookmarklet needs this app on a web address. Browsers don’t let web pages open local files.</p>
+            </div>
+          </div>
+
+          <!-- Loading State -->
+          <div class="loading-state hidden" id="loading-state">
+            <div class="spinner-wrap">
+              <div class="spinner"></div>
+              <svg class="sparkle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+            </div>
+            <h3 class="loading-title">Fetching page</h3>
+            <p class="loading-text" id="loading-text">Jina Reader is loading the page and converting it.</p>
+            <p class="loading-elapsed" id="loading-elapsed"></p>
+            <button type="button" class="btn btn-sm loading-cancel" id="btn-cancel-fetch">Cancel (Esc)</button>
+          </div>
+
+          <!-- Result: themed reading surface -->
+          <div class="output-content hidden" id="output-content">
+            <div class="doc-layout" id="doc-layout" role="tabpanel" aria-labelledby="tab-document">
+              <nav class="outline hidden" id="outline" aria-label="Document outline">
+                <div class="outline-head">
+                  <p class="outline-title">Sections <span class="outline-summary" id="outline-summary"></span></p>
+                  <p class="outline-help">Untick a section to leave it out of Copy and Export.</p>
+                  <button type="button" class="reader-btn reader-btn-sm hidden" id="btn-include-all">Include all</button>
+                </div>
+                <ol class="outline-list" id="outline-list"></ol>
+              </nav>
+              <div class="reader-scroll" id="reader-scroll">
+                <article class="reader" id="reader">
+                  <header class="doc-masthead" id="doc-masthead"></header>
+                  <div class="doc-notices" id="doc-notices"></div>
+                  <div class="markdown-preview hidden" id="markdown-preview"></div>
+                  <iframe class="html-preview hidden" id="html-preview" title="Rendered HTML preview (scripts disabled)" sandbox="allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe>
+                  <pre class="raw-pre hidden" id="raw-pre"></pre>
+                </article>
+              </div>
+            </div>
+            <div class="list-view links-view hidden" id="links-view" role="tabpanel" aria-labelledby="tab-links"></div>
+            <div class="list-view images-view hidden" id="images-view" role="tabpanel" aria-labelledby="tab-images"></div>
+            <div class="list-view chunks-view hidden" id="chunks-view" role="tabpanel" aria-labelledby="tab-chunks">
+              <div class="list-header">
+                <p class="list-summary" id="chunks-summary" aria-live="polite"></p>
+                <div class="list-actions">
+                  <label class="inline-field" for="chunk-size">Target size
+                    <select id="chunk-size" class="prompt-input compact-select">
+                      <option value="250">~250 tokens</option>
+                      <option value="500">~500 tokens</option>
+                      <option value="1000">~1,000 tokens</option>
+                      <option value="2000">~2,000 tokens</option>
+                    </select>
+                  </label>
+                  <button type="button" class="reader-btn" data-chunks="copy">Copy JSONL</button>
+                  <button type="button" class="reader-btn reader-btn-primary" data-chunks="download">Download JSONL</button>
+                </div>
+              </div>
+              <label class="prompt-check chunk-option"><input type="checkbox" id="chunk-headings" checked /> <span>Start each chunk with its title and heading path, so it makes sense on its own</span></label>
+              <ol class="chunk-list" id="chunk-list"></ol>
+            </div>
+            <div class="list-view batch-view hidden" id="batch-view" aria-label="Batch results"></div>
+            <div class="list-view compare-view hidden" id="compare-view" aria-label="Compare saved copies"></div>
+            <div class="list-view prompt-view hidden" id="prompt-view" role="tabpanel" aria-labelledby="tab-prompt">
+              <div class="prompt-layout">
+                <section class="prompt-compose" aria-label="Compose prompt">
+                  <div class="prompt-field">
+                    <label class="prompt-label" for="prompt-template">Task</label>
+                    <select id="prompt-template" class="prompt-input"></select>
+                  </div>
+                  <div class="prompt-field">
+                    <div class="prompt-label-row">
+                      <label class="prompt-label" for="prompt-instructions">Instructions</label>
+                      <button type="button" class="link-btn hidden" id="btn-prompt-reset">Reset to template</button>
+                    </div>
+                    <textarea id="prompt-instructions" class="prompt-input" rows="6" spellcheck="true"></textarea>
+                    <p class="prompt-help">Add <code>&#123;&#123;question&#125;&#125;</code> or <code>&#123;&#123;language&#125;&#125;</code> to get a field for it. <code>&#123;&#123;title&#125;&#125;</code> and <code>&#123;&#123;url&#125;&#125;</code> fill in automatically.</p>
+                  </div>
+                  <div class="prompt-field hidden" id="prompt-question-field">
+                    <label class="prompt-label" for="prompt-question">Question</label>
+                    <textarea id="prompt-question" class="prompt-input" rows="2" placeholder="What do you want to know?"></textarea>
+                  </div>
+                  <div class="prompt-field hidden" id="prompt-language-field">
+                    <label class="prompt-label" for="prompt-language">Language</label>
+                    <input type="text" id="prompt-language" class="prompt-input" />
+                  </div>
+                  <fieldset class="prompt-field prompt-fieldset">
+                    <legend class="prompt-label">Layout</legend>
+                    <label class="prompt-check"><input type="radio" name="prompt-order" value="doc-first" checked /> <span>Document first, then instructions <em>(best for long documents)</em></span></label>
+                    <label class="prompt-check"><input type="radio" name="prompt-order" value="instructions-first" /> <span>Instructions first</span></label>
+                    <label class="prompt-check"><input type="checkbox" id="prompt-xml" checked /> <span>Wrap the document in <code>&lt;document&gt;</code> tags with its source and title</span></label>
+                  </fieldset>
+                  <div class="prompt-field">
+                    <label class="prompt-label" for="prompt-save-name">Save these instructions as a template</label>
+                    <div class="prompt-save-row">
+                      <input type="text" id="prompt-save-name" class="prompt-input" placeholder="Template name" />
+                      <button type="button" class="reader-btn" id="btn-prompt-save">Save</button>
+                      <button type="button" class="reader-btn hidden" id="btn-prompt-delete">Delete this template</button>
+                    </div>
+                  </div>
+                </section>
+                <section class="prompt-output" aria-label="Prompt preview">
+                  <div class="prompt-output-head">
+                    <p class="prompt-tokens" id="prompt-tokens" aria-live="polite"></p>
+                    <div class="prompt-actions">
+                      <button type="button" class="reader-btn" id="btn-count-prompt">Count with Claude</button>
+                      <button type="button" class="reader-btn reader-btn-primary" id="btn-copy-prompt">Copy prompt</button>
+                    </div>
+                  </div>
+                  <pre class="prompt-preview" id="prompt-preview"></pre>
+                </section>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-footer">
+          <div class="output-source truncate" id="output-source">
+            <span>Waiting for target URL</span>
+          </div>
+          <div class="output-stats" id="output-stats"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- History drawer -->
+  <div class="drawer-backdrop hidden" id="history-backdrop"></div>
+  <aside class="history-drawer hidden" id="history-drawer" role="dialog" aria-modal="true" aria-labelledby="history-title">
+    <div class="drawer-header">
+      <h2 class="drawer-title" id="history-title">History</h2>
+      <button type="button" class="btn btn-icon" id="btn-close-history" aria-label="Close history" title="Close (Esc)">&times;</button>
+    </div>
+    <div class="drawer-search">
+      <input type="search" id="history-search" class="text-input-sm" placeholder="Search saved pages" aria-label="Search saved pages" />
+      <label class="check-row"><input type="checkbox" id="history-search-bodies" /> <span>Search the page text too</span></label>
+    </div>
+    <p class="drawer-summary" id="history-summary" aria-live="polite"></p>
+    <p class="drawer-empty hidden" id="history-unavailable">History isn’t available in this browser (it needs IndexedDB, which private browsing can disable).</p>
+    <div class="history-list" id="history-list"></div>
+    <div class="drawer-footer">
+      <label class="check-row"><input type="checkbox" id="history-enabled" /> <span>Save new fetches here (stored only in this browser)</span></label>
+      <div class="drawer-footer-row">
+        <button type="button" class="btn btn-sm" id="btn-clear-history">Clear history</button>
+        <span class="drawer-bookmarklet">Bookmarklet: <a class="bookmarklet-link" href="#" draggable="true">Fetch this page</a></span>
+      </div>
+    </div>
+  </aside>
+
+  <dialog class="app-dialog about-dialog" id="about-dialog" aria-labelledby="about-title">
+    <div class="dialog-header">
+      <h2 class="dialog-title" id="about-title">
+        <svg class="icon" width="16" height="16" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        About Fetch Website
+      </h2>
+      <button type="button" class="btn-icon" id="btn-close-about" aria-label="Close dialogue">&times;</button>
+    </div>
+    <div class="dialog-body about-body" id="about-fetch-website">
+      <div class="about-inner">
+        <header>
+          <p class="about-eyebrow">Documentation</p>
+          <p class="about-lead">
+            Fetch Website converts any public webpage URL into clean, LLM-optimised Markdown, HTML or plain text with side-by-side live preview, section filtering, chunking, diffing, batch fetching and local IndexedDB history.
+          </p>
+        </header>
+        <section class="about-block">
+          <h3>Capabilities</h3>
+          <table class="about-table">
+            <tbody>
+              <tr><th scope="row">Extraction engine</th><td>Jina Reader API (<code>https://r.jina.ai</code>) called directly from the browser with optional user-supplied API key</td></tr>
+              <tr><th scope="row">Output formats</th><td>Markdown (rendered &amp; raw), sanitised HTML, and plain text</td></tr>
+              <tr><th scope="row">LLM utilities</th><td>Token estimation (plus optional Anthropic exact token counting), configurable chunking, custom prompt templates and ZIP export</td></tr>
+              <tr><th scope="row">Inspection &amp; diff</th><td>Interactive document outline, quality checks, links &amp; images inspector, and Myers line/word diff against previous fetches</td></tr>
+              <tr><th scope="row">Privacy &amp; storage</th><td>Settings saved in <code>localStorage</code>; fetched history stored locally in IndexedDB; API keys kept in <code>sessionStorage</code> by default</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

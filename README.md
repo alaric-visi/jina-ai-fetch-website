@@ -235,10 +235,10 @@ For Markdown results, `buildDocModel()` uses `marked.lexer()` to split the docum
 ### Multi-LLM Prompt Composer & Runner (`Prompt` tab)
 
 - **Supported LLM Providers (BYOK)**:
-  - **Claude (Anthropic)**: `https://api.anthropic.com/v1/messages` (SSE streaming, thinking/text deltas, input/output token usage)
-  - **OpenAI**: `https://api.openai.com/v1/chat/completions` (`gpt-4o`, `gpt-4o-mini`, `gpt-4.1`, `gpt-4.1-mini`, `o3-mini`, `o4-mini`, or custom model IDs; SSE streaming + usage)
-  - **DeepSeek**: `https://api.deepseek.com/chat/completions` (`deepseek-chat`, `deepseek-reasoner` with reasoning display, or custom model IDs)
-  - **Kimi (Moonshot)**: `https://api.moonshot.ai/v1/chat/completions` (`kimi-k2-0711-preview`, `kimi-k2-thinking`, `moonshot-v1-128k`, `moonshot-v1-32k`, `moonshot-v1-8k`, or custom model IDs)
+  - **Claude (Anthropic)**: `https://api.anthropic.com/v1/messages` (`claude-sonnet-5-5`, `claude-opus-5-5`, `claude-haiku-5-5`, `claude-fable-5-2`, `claude-sonnet-4-6`, `claude-opus-4-6`, `claude-haiku-4-5`; SSE streaming, thinking/text deltas, input/output token usage)
+  - **OpenAI**: `https://api.openai.com/v1/chat/completions` (`gpt-6.2-sol`, `gpt-6.3-astra`, `gpt-6.1-sol`, `gpt-6.1-terra`, `gpt-6-luna`, `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna`, `gpt-5.4`, `gpt-5.4-mini`; SSE streaming + usage)
+  - **DeepSeek**: `https://api.deepseek.com/chat/completions` (`deepseek-flash`, `deepseek-v4-pro` with reasoning display)
+  - **Kimi (Moonshot)**: `https://api.moonshot.ai/v1/chat/completions` (`kimi-k3.1-pro`, `kimi-k3.1-pro-highspeed`, `kimi-k3`)
 - Built-in templates: `Summarise`, `Extract key facts`, `Q&A flashcards`, `Translate`, `Ask a question`, and `Custom`.
 - Supports dynamic variables: `{{title}}`, `{{url}}`, `{{question}}`, and `{{language}}`.
 - Configurable ordering (`Document first, then instructions` or `Instructions first`) and optional `<document>` XML wrapper tags.

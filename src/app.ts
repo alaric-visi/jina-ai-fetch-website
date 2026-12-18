@@ -163,7 +163,7 @@ const response = await fetch(provider.chatUrl, {
 
 1. **Claude (Anthropic)**: Native \`/v1/messages\` streaming and exact \`/v1/messages/count_tokens\` support.
 2. **OpenAI**: Standard \`/v1/chat/completions\` streaming with \`include_usage\` token reporting.
-3. **DeepSeek**: Supports both \`deepseek-chat\` and \`deepseek-reasoner\` with collapsible reasoning traces.
+3. **DeepSeek**: Supports both \`deepseek-flash\` and \`deepseek-v4-pro\` with collapsible reasoning traces.
 4. **Kimi (Moonshot)**: Supports \`/v1/chat/completions\` and Moonshot's tokenizer estimation endpoint.
 
 ## Security & Client Isolation
@@ -193,13 +193,13 @@ const response = await fetch(provider.chatUrl, {
       countUrl: 'https://api.anthropic.com/v1/messages/count_tokens',
       defaultModel: 'claude-sonnet-5-5',
       models: [
-        'claude-sonnet-5-5',
-        'claude-opus-5-5',
-        'claude-haiku-5-5',
-        'claude-fable-5-1',
-        'claude-sonnet-4-6',
-        'claude-opus-4-6',
-        'claude-haiku-4-5',
+        { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5 (claude-sonnet-5-5)', reasoning: true },
+        { id: 'claude-opus-5-5', label: 'Claude Opus 5.5 (claude-opus-5-5)', reasoning: true },
+        { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5 (claude-haiku-5-5)', reasoning: false },
+        { id: 'claude-fable-5-2', label: 'Claude Fable 5.2 (claude-fable-5-2)', reasoning: true },
+        { id: 'claude-sonnet-4-6', label: 'Claude Sonnet 4.6 (claude-sonnet-4-6)', reasoning: true },
+        { id: 'claude-opus-4-6', label: 'Claude Opus 4.6 (claude-opus-4-6)', reasoning: true },
+        { id: 'claude-haiku-4-5', label: 'Claude Haiku 4.5 (claude-haiku-4-5)', reasoning: false },
       ],
       supportsExactCount: true,
     },
@@ -213,8 +213,19 @@ const response = await fetch(provider.chatUrl, {
       endpointHost: 'api.openai.com',
       chatUrl: 'https://api.openai.com/v1/chat/completions',
       countUrl: null,
-      defaultModel: 'gpt-4o',
-      models: ['gpt-4o', 'gpt-4o-mini', 'gpt-4.1', 'gpt-4.1-mini', 'o3-mini', 'o4-mini'],
+      defaultModel: 'gpt-6.2-sol',
+      models: [
+        { id: 'gpt-6.2-sol', label: 'GPT-6.2 Sol (gpt-6.2-sol)', reasoning: true },
+        { id: 'gpt-6.3-astra', label: 'GPT-6.3 Astra (gpt-6.3-astra)', reasoning: true },
+        { id: 'gpt-6.1-sol', label: 'GPT-6.1 Sol (gpt-6.1-sol)', reasoning: true },
+        { id: 'gpt-6.1-terra', label: 'GPT-6.1 Terra (gpt-6.1-terra)', reasoning: false },
+        { id: 'gpt-6-luna', label: 'GPT-6 Luna (gpt-6-luna)', reasoning: false },
+        { id: 'gpt-5.6-sol', label: 'GPT-5.6 Sol (gpt-5.6-sol)', reasoning: true },
+        { id: 'gpt-5.6-terra', label: 'GPT-5.6 Terra (gpt-5.6-terra)', reasoning: false },
+        { id: 'gpt-5.6-luna', label: 'GPT-5.6 Luna (gpt-5.6-luna)', reasoning: false },
+        { id: 'gpt-5.4', label: 'GPT-5.4 (gpt-5.4)', reasoning: false },
+        { id: 'gpt-5.4-mini', label: 'GPT-5.4 Mini (gpt-5.4-mini)', reasoning: false },
+      ],
       supportsExactCount: false,
     },
     deepseek: {
@@ -227,8 +238,11 @@ const response = await fetch(provider.chatUrl, {
       endpointHost: 'api.deepseek.com',
       chatUrl: 'https://api.deepseek.com/chat/completions',
       countUrl: null,
-      defaultModel: 'deepseek-chat',
-      models: ['deepseek-chat', 'deepseek-reasoner'],
+      defaultModel: 'deepseek-flash',
+      models: [
+        { id: 'deepseek-flash', label: 'DeepSeek V4.1 Flash (deepseek-flash)', reasoning: true },
+        { id: 'deepseek-v4-pro', label: 'DeepSeek V4 Pro (deepseek-v4-pro)', reasoning: true },
+      ],
       supportsExactCount: false,
     },
     kimi: {
@@ -241,8 +255,12 @@ const response = await fetch(provider.chatUrl, {
       endpointHost: 'api.moonshot.ai',
       chatUrl: 'https://api.moonshot.ai/v1/chat/completions',
       countUrl: 'https://api.moonshot.ai/v1/tokenizers/estimate-token-count',
-      defaultModel: 'kimi-k2-0711-preview',
-      models: ['kimi-k2-0711-preview', 'kimi-k2-thinking', 'moonshot-v1-128k', 'moonshot-v1-32k', 'moonshot-v1-8k'],
+      defaultModel: 'kimi-k3.1-pro',
+      models: [
+        { id: 'kimi-k3.1-pro', label: 'Kimi K3.1 Pro (kimi-k3.1-pro)', reasoning: true },
+        { id: 'kimi-k3.1-pro-highspeed', label: 'Kimi K3.1 Pro Highspeed (kimi-k3.1-pro-highspeed)', reasoning: true },
+        { id: 'kimi-k3', label: 'Kimi K3 (kimi-k3)', reasoning: true },
+      ],
       supportsExactCount: true,
     },
   };
@@ -396,7 +414,6 @@ const response = await fetch(provider.chatUrl, {
       btnToggleLlmKey: $id('btn-toggle-llm-key'),
       llmKeyHelp: $id('llm-key-help'),
       countModelInput: $id('count-model-input'),
-      countModelsList: $id('count-models'),
       llmModelHelp: $id('llm-model-help'),
       rememberKeysInput: $id('remember-keys-input'),
       apiStatus: $id('api-status'),
@@ -737,11 +754,25 @@ const response = await fetch(provider.chatUrl, {
     return Object.prototype.hasOwnProperty.call(LLM_PROVIDERS, id) ? id : DEFAULT_LLM_PROVIDER;
   }
 
+  function findProviderModel(provider, modelId) {
+    if (!provider || !Array.isArray(provider.models)) return null;
+    const trimmed = (modelId || '').trim();
+    return provider.models.find((entry) => entry.id === trimmed) || null;
+  }
+
+  function normaliseModelForProvider(provider, modelId) {
+    const match = findProviderModel(provider, modelId);
+    return match ? match.id : provider.defaultModel;
+  }
+
   function loadLlmModels() {
     const saved = readJson('llmModels', {});
     const models = saved && typeof saved === 'object' ? { ...saved } : {};
     const legacyModel = readStorage('countModel');
     if (legacyModel && !models.claude) models.claude = legacyModel;
+    Object.values(LLM_PROVIDERS).forEach((provider) => {
+      models[provider.id] = normaliseModelForProvider(provider, models[provider.id]);
+    });
     return models;
   }
 
@@ -752,7 +783,7 @@ const response = await fetch(provider.chatUrl, {
   function activeCountModel() {
     if (elements.promptXmlTag) elements.promptXmlTag.textContent = state.prompt.xml ? 'XML Structured' : 'Plain Text';
     const provider = activeProvider();
-    return (state.llmModels[provider.id] || '').trim() || provider.defaultModel;
+    return normaliseModelForProvider(provider, state.llmModels[provider.id]);
   }
 
   // API keys stay in this tab's session unless the user asks to remember them.
@@ -1300,15 +1331,13 @@ const response = await fetch(provider.chatUrl, {
         ? `Used to run prompts and count tokens. Sent only to ${provider.endpointHost}.`
         : `Used to run prompts directly. Sent only to ${provider.endpointHost}.`;
     }
-    if (elements.countModelsList) {
-      elements.countModelsList.replaceChildren(...provider.models.map((name) => el('option', { value: name })));
-    }
-    if (elements.countModelInput && document.activeElement !== elements.countModelInput) {
-      elements.countModelInput.value = model;
-    }
-    if (elements.promptModel && document.activeElement !== elements.promptModel) {
-      elements.promptModel.value = model;
-    }
+    const populateModelSelect = (selectEl) => {
+      if (!selectEl) return;
+      selectEl.replaceChildren(...provider.models.map((entry) => el('option', { value: entry.id }, entry.label)));
+      selectEl.value = model;
+    };
+    populateModelSelect(elements.countModelInput);
+    populateModelSelect(elements.promptModel);
     if (elements.llmModelHelp) {
       elements.llmModelHelp.textContent = provider.supportsExactCount
         ? `Used for running prompts and exact ${provider.shortName} token counts.`
@@ -1330,9 +1359,9 @@ const response = await fetch(provider.chatUrl, {
   function setCountModel(value) {
     if (elements.promptXmlTag) elements.promptXmlTag.textContent = state.prompt.xml ? 'XML Structured' : 'Plain Text';
     const provider = activeProvider();
-    const trimmed = (value || '').trim() || provider.defaultModel;
-    state.llmModels[provider.id] = trimmed;
-    state.countModel = trimmed;
+    const validId = normaliseModelForProvider(provider, value);
+    state.llmModels[provider.id] = validId;
+    state.countModel = validId;
     writeStorage('llmModels', JSON.stringify(state.llmModels));
     writeStorage('countModel', null);
     renderLlmSettings();
@@ -3730,7 +3759,8 @@ ${bodyHtml}
             const choice = ev.choices && ev.choices[0];
             if (choice && choice.delta) {
               if (choice.delta.content) state.promptRun.text += choice.delta.content;
-              if (choice.delta.reasoning_content) state.promptRun.reasoning += choice.delta.reasoning_content;
+              const deltaReasoning = choice.delta.reasoning_content || choice.delta.reasoning;
+              if (deltaReasoning) state.promptRun.reasoning += deltaReasoning;
             }
             if (ev.usage) {
               state.promptRun.usage = {
@@ -3745,11 +3775,12 @@ ${bodyHtml}
         const json = await response.json();
         if (provider.id === 'claude') {
           state.promptRun.text = (json.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('');
+          state.promptRun.reasoning = (json.content || []).filter((b) => b.type === 'thinking').map((b) => b.thinking).join('');
           if (json.usage) state.promptRun.usage = { input: Number(json.usage.input_tokens), output: Number(json.usage.output_tokens) };
         } else {
           const msg = json.choices && json.choices[0] && json.choices[0].message;
           state.promptRun.text = (msg && msg.content) || '';
-          state.promptRun.reasoning = (msg && msg.reasoning_content) || '';
+          state.promptRun.reasoning = (msg && (msg.reasoning_content || msg.reasoning)) || '';
           if (json.usage) state.promptRun.usage = { input: Number(json.usage.prompt_tokens), output: Number(json.usage.completion_tokens) };
         }
       }
@@ -3773,7 +3804,8 @@ ${bodyHtml}
   function buildDemoReply(provider, model) {
     const title = state.result ? state.result.displayTitle : 'Demo Document';
     const templateId = state.prompt.templateId;
-    const isReasoningModel = /reasoner|thinking|o3|o4|claude/i.test(model);
+    const modelMeta = findProviderModel(provider, model);
+    const isReasoningModel = modelMeta ? Boolean(modelMeta.reasoning) : /reasoner|thinking|fable|astra|pro|sonnet|opus/i.test(model);
     const reasoning = isReasoningModel
       ? `1. Reviewed curated Markdown from "${title}".\n2. Matched prompt template "${templateId}" for ${provider.shortName} (${model}).\n3. Grounded response strictly in extracted sections without external knowledge.`
       : '';

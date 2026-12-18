@@ -1161,6 +1161,13 @@ button {
 select.text-input-sm {
   font-family: var(--font-sans);
   cursor: pointer;
+  min-width: 0;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+select.text-input-sm option {
+  background: #141417;
+  color: #fff;
 }
 
 /* Feature Pills */
@@ -2536,6 +2543,13 @@ select.text-input-sm {
 }
 select.prompt-input {
   cursor: pointer;
+  min-width: 0;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+select.prompt-input option {
+  background: var(--r-surface);
+  color: var(--r-text);
 }
 .prompt-help {
   font-size: 12px;

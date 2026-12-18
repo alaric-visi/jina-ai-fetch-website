@@ -294,8 +294,7 @@
 
               <div class="sub-form-group">
                 <label for="count-model-input" class="sub-label">Model</label>
-                <input type="text" id="count-model-input" class="text-input-sm" list="count-models" spellcheck="false" />
-                <datalist id="count-models"></datalist>
+                <select id="count-model-input" class="text-input-sm" aria-label="Model"></select>
                 <span class="help-text" id="llm-model-help">Used for running prompts and provider-aware token counts.</span>
               </div>
 
@@ -576,7 +575,7 @@
                     </div>
                     <div>
                       <label class="prompt-label" for="prompt-model">Model</label>
-                      <input type="text" id="prompt-model" class="prompt-input" list="count-models" spellcheck="false" />
+                      <select id="prompt-model" class="prompt-input"></select>
                     </div>
                   </div>
                   <div class="prompt-field">

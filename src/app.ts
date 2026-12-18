@@ -55,12 +55,124 @@
   const READER_DEFAULTS = { theme: 'night', font: 'sans', size: 16, width: 'medium', images: 'show' };
   const READER_CHOICES = {
     theme: ['night', 'paper', 'sepia'],
-    font: ['sans', 'serif'],
+    font: ['sans'],
     width: ['narrow', 'medium', 'wide'],
     images: ['show', 'hide'],
   };
-  const READER_SIZE_MIN = 13;
+  const READER_SIZE_MIN = 14;
   const READER_SIZE_MAX = 22;
+
+  // Built-in test data so users can explore every studio feature without API keys.
+  const DEMO_DOCUMENTS = {
+    guide: {
+      id: 'guide',
+      url: 'https://docs.example.com/guides/context-engineering',
+      title: 'Context Engineering & Structured Extraction Guide',
+      description: 'How to convert noisy web pages into clean, deterministic Markdown chunks and structured LLM prompts.',
+      publishedTime: '2026-11-12T10:00:00Z',
+      links: [
+        { text: 'Markdown specification', url: 'https://spec.commonmark.org/' },
+        { text: 'Retrieval chunking patterns', url: 'https://docs.example.com/guides/chunking' },
+        { text: 'HTML sanitization reference', url: 'https://docs.example.com/security/sanitization' },
+        { text: 'Prompt template syntax', url: 'https://docs.example.com/prompts/templates' },
+      ],
+      images: [
+        { alt: 'Pipeline diagram: URL extraction to chunked JSONL', url: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360"><rect width="640" height="360" fill="#0d0d10"/><rect x="44" y="130" width="140" height="90" rx="10" fill="#17171b" stroke="rgba(255,255,255,0.2)"/><rect x="250" y="130" width="140" height="90" rx="10" fill="#17171b" stroke="rgba(123,208,255,0.45)"/><rect x="456" y="130" width="140" height="90" rx="10" fill="#17171b" stroke="rgba(78,222,163,0.45)"/><text x="114" y="180" fill="#fcfdff" font-family="sans-serif" font-size="16" text-anchor="middle">Raw HTML</text><text x="320" y="180" fill="#7bd0ff" font-family="sans-serif" font-size="16" text-anchor="middle">Clean Markdown</text><text x="526" y="180" fill="#4edea3" font-family="sans-serif" font-size="16" text-anchor="middle">JSONL Chunks</text><path d="M188 175h56M394 175h56" stroke="#a1a4a5" stroke-width="2"/></svg>') },
+      ],
+      content: `# Context Engineering & Structured Extraction Guide
+
+Modern LLM pipelines perform significantly better when fed clean, hierarchically structured Markdown rather than raw HTML or unparsed DOM trees. Removing navigation chrome, cookie banners, and duplicate footers often cuts token usage by 45% to 70% while improving retrieval precision.
+
+## Why Clean Markdown Beats Raw HTML
+
+Raw webpages mix primary prose with sidebars, tracking scripts, inline SVGs, and boilerplate links. When embedded directly into vector stores or long-context prompts, that noise dilutes semantic similarity and wastes context budget.
+
+### Key Signal-to-Noise Improvements
+
+- **Strip chrome early**: Exclude \`nav, header, footer, aside\` selectors before generating embeddings.
+- **Preserve heading hierarchy**: Keep \`H1\` through \`H3\` structure intact so retrieval chunks carry clear provenance.
+- **Normalise links and images**: Move dense reference links to the bottom or strip decorative image URLs when only prose is needed.
+
+## Section-Aware Chunking for Retrieval
+
+Fixed character-window chunking frequently slices mid-sentence or mid-code-block. Splitting at Markdown heading boundaries first — and only subdividing oversized sections at paragraph or block boundaries — keeps each retrieval unit self-contained.
+
+\`\`\`json
+{
+  "id": "context-engineering#1",
+  "source": "https://docs.example.com/guides/context-engineering",
+  "headings": ["Section-Aware Chunking for Retrieval"],
+  "tokens_estimate": 248,
+  "text": "Context Engineering & Structured Extraction Guide > Section-Aware Chunking..."
+}
+\`\`\`
+
+### Choosing a Target Chunk Size
+
+| Target Tokens | Best Use Case | Trade-off |
+| --- | --- | --- |
+| 250 tokens | High-precision FAQ & entity lookup | Less surrounding context per hit |
+| 500 tokens | General RAG & documentation search | Balanced precision and recall |
+| 1,000–2,000 tokens | Synthesis, code review & reasoning | Fewer chunks, broader context |
+
+## Structuring Prompts with XML Boundaries
+
+When combining retrieved documents with task instructions, place long reference documents above the instructions and wrap them in explicit \`<document>\` tags. This reduces instruction injection risk and helps models separate source facts from output formatting rules.
+
+\`\`\`xml
+<document title="Context Engineering Guide" source="https://docs.example.com/guides/context-engineering">
+  ...curated Markdown sections...
+</document>
+
+Summarise the document in five bullet points using only facts from the source.
+\`\`\`
+
+## Next Steps
+
+Use the **Outline** rail on the left to toggle sections on or off, inspect **Chunks** to preview JSONL splits, or open the **Prompt** tab to test templates directly against Claude, OpenAI, DeepSeek, or Kimi.`,
+    },
+    release: {
+      id: 'release',
+      url: 'https://changelog.example.com/v2-4-streaming',
+      title: 'Platform v2.4: Streaming Responses & Multi-Provider Routing',
+      description: 'Release notes covering SSE streaming, token accounting, and browser-direct BYOK execution.',
+      publishedTime: '2026-12-04T14:30:00Z',
+      links: [
+        { text: 'SSE protocol specification', url: 'https://html.spec.whatwg.org/multipage/server-sent-events.html' },
+        { text: 'Token counting endpoints', url: 'https://docs.example.com/api/tokens' },
+      ],
+      images: [],
+      content: `# Platform v2.4: Streaming Responses & Multi-Provider Routing
+
+Version 2.4 introduces unified Server-Sent Events (SSE) streaming across four model families, enabling side-by-side prompt evaluation directly inside the browser without proxy servers.
+
+## Streaming Architecture
+
+All chat completion calls share a single incremental SSE decoder. Incoming \`data:\` frames are parsed as UTF-8 chunks, appending text deltas and optional reasoning deltas on every animation frame.
+
+\`\`\`ts
+const response = await fetch(provider.chatUrl, {
+  method: 'POST',
+  headers,
+  body: JSON.stringify({ model, stream: true, messages }),
+  signal: controller.signal,
+});
+\`\`\`
+
+### Supported Model Families
+
+1. **Claude (Anthropic)**: Native \`/v1/messages\` streaming and exact \`/v1/messages/count_tokens\` support.
+2. **OpenAI**: Standard \`/v1/chat/completions\` streaming with \`include_usage\` token reporting.
+3. **DeepSeek**: Supports both \`deepseek-chat\` and \`deepseek-reasoner\` with collapsible reasoning traces.
+4. **Kimi (Moonshot)**: Supports \`/v1/chat/completions\` and Moonshot's tokenizer estimation endpoint.
+
+## Security & Client Isolation
+
+- API keys default to \`sessionStorage\` and clear automatically when the browser tab closes.
+- All Markdown output passes through \`DOMPurify\` before rendering in the preview pane.
+- HTML previews render inside a sandboxed \`iframe\` with \`default-src 'none'\` CSP restrictions.`,
+    },
+  };
 
   // Phrases that suggest a bot check or block page came back instead of the real content.
   const BOT_WALL_PATTERN = /\b(just a moment|checking (if the site connection is secure|your browser)|enable javascript and cookies|verify (that )?you are (a )?human|are you a robot|access denied|attention required|complete the security check|unusual traffic|request blocked|captcha)\b/i;
@@ -250,6 +362,9 @@
       formatHint: $id('format-hint'),
       btnFetch: $id('btn-fetch'),
       btnFetchText: $id('btn-fetch-text'),
+      btnTryDemo: $id('btn-try-demo'),
+      btnBannerDemo: $id('btn-banner-demo'),
+      btnEmptyDemo: $id('btn-empty-demo'),
       jinaKeyBanner: $id('jina-key-banner'),
       btnFocusJinaKey: $id('btn-focus-jina-key'),
       emptyKeyNote: $id('empty-key-note'),
@@ -1892,7 +2007,7 @@
       exact
         ? el('span', { className: 'token-exact', title: `Counted by ${provider.name}’s token-counting API; may include a few tokens of message overhead` }, `${formatCount(exact.tokens)} with ${exact.model}`)
         : (provider.supportsExactCount
-          ? el('button', { type: 'button', className: 'reader-btn reader-btn-sm token-count-btn', dataset: { countDoc: '' }, title: `Exact count with ${state.countModel} (needs a ${provider.name} API key)` }, `Count with ${provider.shortName}`)
+          ? el('button', { type: 'button', className: 'reader-btn reader-btn-sm token-count-btn', dataset: { countDoc: '' }, title: result.source === 'demo' ? `Preview token count with ${state.countModel}` : `Exact count with ${state.countModel} (needs a ${provider.name} API key)` }, `Count with ${provider.shortName}`)
           : null),
     ]]);
     meta.push(['Format', FORMAT_LABELS[result.format]]);
@@ -1903,7 +2018,7 @@
         el('a', { href: result.url, target: '_blank', rel: 'noopener noreferrer' }, displayHost(result.url)),
         path && path !== '/' ? el('span', { className: 'doc-site-path' }, path) : null)
       : el('p', { className: 'doc-site' },
-        el('span', { className: 'doc-source-kind' }, result.source === 'file' ? 'File' : 'HTML'),
+        el('span', { className: result.source === 'demo' ? 'demo-pill' : 'doc-source-kind' }, result.source === 'demo' ? 'Demo data' : (result.source === 'file' ? 'File' : 'HTML')),
         el('span', null, result.sourceLabel),
         hasWebAddress ? el('a', { href: result.url, target: '_blank', rel: 'noopener noreferrer' }, displayHost(result.url)) : null);
     const children = [siteLine, el('h1', { className: 'doc-title' }, result.displayTitle)];
@@ -3352,7 +3467,6 @@ ${bodyHtml}
   }
 
   async function countTokensExactly(text) {
-    if (elements.promptXmlTag) elements.promptXmlTag.textContent = state.prompt.xml ? 'XML Structured' : 'Plain Text';
     const provider = activeProvider();
     if (!provider.supportsExactCount || !provider.countUrl) {
       showStatus(`Exact token counting API isn’t available for ${provider.shortName}; showing estimate.`);
@@ -3360,6 +3474,12 @@ ${bodyHtml}
     }
     const key = (state.keys[provider.id] || '').trim();
     if (!key) {
+      if (state.result && state.result.source === 'demo') {
+        const cacheKey = countCacheKey(text);
+        const counted = { tokens: estimateTokens(text), model: `${state.countModel} (demo)` };
+        state.tokenCounts.set(cacheKey, counted);
+        return counted;
+      }
       revealOption(elements.llmKeyInput);
       showStatus(`Add a ${provider.name} API key to count tokens exactly`, 'error');
       return null;
@@ -3518,10 +3638,13 @@ ${bodyHtml}
       showStatus('Add your question first', 'error');
       return;
     }
-    if (elements.promptXmlTag) elements.promptXmlTag.textContent = state.prompt.xml ? 'XML Structured' : 'Plain Text';
     const provider = activeProvider();
     const key = (state.keys[provider.id] || '').trim();
     if (!key) {
+      if (state.result && state.result.source === 'demo') {
+        await runDemoPrompt(provider, activeCountModel());
+        return;
+      }
       revealOption(elements.llmKeyInput);
       showStatus(`Enter your ${provider.name} API key under Fetching & API keys first`, 'error');
       return;
@@ -3646,6 +3769,97 @@ ${bodyHtml}
     }
   }
 
+  function buildDemoReply(provider, model) {
+    const title = state.result ? state.result.displayTitle : 'Demo Document';
+    const templateId = state.prompt.templateId;
+    const isReasoningModel = /reasoner|thinking|o3|o4|claude/i.test(model);
+    const reasoning = isReasoningModel
+      ? `1. Reviewed curated Markdown from "${title}".\n2. Matched prompt template "${templateId}" for ${provider.shortName} (${model}).\n3. Grounded response strictly in extracted sections without external knowledge.`
+      : '';
+
+    let text;
+    if (templateId === 'facts') {
+      text = `### Key Facts (${provider.shortName} Demo)\n\n- **Document**: ${title}\n- **Primary recommendation**: Clean Markdown outperforms raw HTML by trimming navigation/footer boilerplate (45%–70% token savings).\n- **Chunking presets**: 250 tokens (precision lookup), 500 tokens (general RAG), 1,000–2,000 tokens (synthesis).\n- **Boundary format**: Place long documents above instructions inside \`<document>\` tags.`;
+    } else if (templateId === 'flashcards') {
+      text = `### Q&A Flashcards (${provider.shortName} Demo)\n\n1. **Q:** Why strip navigation and footers before embedding?\n   **A:** Boilerplate dilutes semantic similarity and wastes context window budget.\n2. **Q:** When should you choose 500-token chunks?\n   **A:** For general RAG and documentation search balancing precision and recall.\n3. **Q:** Why place long documents before instructions?\n   **A:** It keeps task formatting rules fresh at the end of the prompt.`;
+    } else if (templateId === 'translate') {
+      const lang = state.prompt.language.trim() || 'Spanish';
+      text = `### Demo Translation (${lang})\n\n*Simulated output for **${title}** translated into **${lang}** while preserving Markdown headings, tables, and code blocks.*\n\nEnter a ${provider.name} API key under **Fetching & API keys** to run a live translation.`;
+    } else if (templateId === 'question') {
+      const q = state.prompt.question.trim() || 'What are the main takeaways?';
+      text = `### Answer (${provider.shortName} Demo)\n\n> *"Removing navigation chrome, cookie banners, and duplicate footers often cuts token usage by 45% to 70% while improving retrieval precision."*\n\nFor your question (**"${q}"**): the extracted document highlights section-aware chunking, clean Markdown hierarchy, and XML prompt boundaries as the core workflow improvements.`;
+    } else {
+      text = `### Summary (${provider.shortName} Demo)\n\n- **Clean input first**: Stripping navigation, headers, and footers cuts token overhead by 45%–70%.\n- **Heading-aware chunking**: Splitting on Markdown headings keeps code blocks and paragraphs intact.\n- **Right-sized chunks**: Choose 250, 500, or 1,000–2,000 tokens depending on lookup vs. synthesis.\n- **XML boundaries**: Wrapping long documents in \`<document>\` tags above instructions improves adherence.\n- **Local privacy**: API keys stay in \`sessionStorage\` and HTML previews are sandboxed.\n\n**Takeaway:** Structured Markdown extraction turns noisy webpages into deterministic, RAG-ready context.\n\n*Simulated demo response — enter a ${provider.name} API key under **Fetching & API keys** to run live models.*`;
+    }
+    return { text, reasoning };
+  }
+
+  async function runDemoPrompt(provider, model) {
+    const prompt = buildPrompt();
+    const controller = new AbortController();
+    const { text, reasoning } = buildDemoReply(provider, model);
+    state.promptRun = {
+      running: true,
+      controller,
+      providerId: provider.id,
+      model: `${model} (demo)`,
+      text: '',
+      reasoning,
+      error: '',
+      usage: { input: estimateTokens(prompt), output: 0 },
+    };
+    renderPromptPreview();
+    renderPromptResponse();
+
+    const words = text.split(/(\s+)/);
+    const step = Math.max(4, Math.ceil(words.length / 18));
+    for (let i = 0; i < words.length; i += step) {
+      if (controller.signal.aborted) return;
+      state.promptRun.text += words.slice(i, i + step).join('');
+      state.promptRun.usage.output = estimateTokens(state.promptRun.text);
+      renderPromptResponse();
+      await pause(35, controller.signal);
+    }
+    if (controller.signal.aborted) return;
+    state.promptRun.running = false;
+    state.promptRun.controller = null;
+    renderPromptPreview();
+    renderPromptResponse();
+    showStatus(`Demo completed with ${provider.shortName} (simulated — no API key used)`);
+  }
+
+  function loadDemoDocument(demoId = 'guide') {
+    const demo = DEMO_DOCUMENTS[demoId] || DEMO_DOCUMENTS.guide;
+    abortActiveRequest('superseded');
+    state.request = null;
+    if (state.isLoading) setLoading(false);
+    clearError();
+    state.lastPayload = null;
+    const parsed = {
+      content: demo.content,
+      url: demo.url,
+      title: demo.title,
+      description: demo.description,
+      publishedTime: demo.publishedTime,
+      warning: '',
+      links: demo.links,
+      images: demo.images,
+      jinaTokens: null,
+    };
+    const built = createResult(parsed, {
+      format: 'markdown',
+      requestedUrl: demo.url,
+      options: { ...OPTION_DEFAULTS },
+      source: 'demo',
+      sourceLabel: `Demo: ${demo.title}`,
+    });
+    updateFormatUI('markdown');
+    installResult(built);
+    setApiStatus('ok', 'Loaded demo test data');
+    showStatus('Loaded demo document (no API keys required)');
+    afterResultShown({ save: true });
+  }
+
   // ---------------------------------------------------------------------------
   // Prompt tab: wrap the document in a task-specific prompt for an LLM
   // ---------------------------------------------------------------------------
@@ -3737,10 +3951,14 @@ ${bodyHtml}
     const tokenNodes = [el('span', null, `≈ ${formatTokenRange(estimateTokenRange(prompt))} tokens (estimate)`)];
     if (exact) tokenNodes.push(el('span', { className: 'token-exact' }, `${formatCount(exact.tokens)} with ${exact.model}`));
     elements.promptTokens.replaceChildren(...tokenNodes);
+    const hasKey = Boolean((state.keys[provider.id] || '').trim());
+    const isDemo = Boolean(state.result && state.result.source === 'demo');
     elements.btnCountPrompt.classList.toggle('hidden', !provider.supportsExactCount || Boolean(exact));
     elements.btnCountPrompt.disabled = false;
     elements.btnCountPrompt.textContent = `Count with ${provider.shortName}`;
-    elements.btnRunPrompt.textContent = state.promptRun.running ? 'Stop' : `Run with ${provider.shortName}`;
+    elements.btnRunPrompt.textContent = state.promptRun.running
+      ? 'Stop'
+      : (!hasKey && isDemo ? `Run Demo (${provider.shortName})` : `Run with ${provider.shortName}`);
     renderPromptResponse();
   }
 
@@ -5281,6 +5499,9 @@ ${bodyHtml}
     elements.countModelInput.addEventListener('change', (e) => setCountModel(e.target.value));
     elements.btnFocusJinaKey?.addEventListener('click', () => revealOption(elements.apiKeyInput));
     elements.btnEmptyEnterKey?.addEventListener('click', () => revealOption(elements.apiKeyInput));
+    elements.btnTryDemo?.addEventListener('click', () => loadDemoDocument('guide'));
+    elements.btnBannerDemo?.addEventListener('click', () => loadDemoDocument('guide'));
+    elements.btnEmptyDemo?.addEventListener('click', () => loadDemoDocument('guide'));
   }
 
   function initPromptEvents() {
@@ -5469,10 +5690,10 @@ ${bodyHtml}
     // Sample select
     elements.sampleSelect.addEventListener('change', (e) => {
       const selected = e.target.value;
-      if (selected) {
-        e.target.value = '';
-        fetchWebsite(selected);
-      }
+      if (!selected) return;
+      e.target.value = '';
+      if (selected.startsWith('demo:')) loadDemoDocument(selected.slice(5));
+      else fetchWebsite(selected);
     });
 
     // Clear URL button

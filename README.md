@@ -137,7 +137,8 @@ The left input panel supports four source modes (`SOURCE_MODES`):
 1. **Web page (`url`)**:
    - Normalises missing schemes to `https://` and validates with `new URL(...)`.
    - Sends `GET https://r.jina.ai/<encodeURIComponent(url)>`.
-   - Includes clipboard paste, clear, visit link, and built-in sample URLs.
+   - Includes clipboard paste, clear, visit link, and built-in live/demo sample URLs.
+   - **Zero-Key Demo Mode**: Clicking **Try Demo** (in the header, key banner, empty state, or Samples dropdown) loads rich built-in test documents (`guide` and `release`) so you can explore the Outline rail, Preview/Raw views, Links/Images, Chunks (JSONL), Prompt Composer, simulated streaming LLM responses, and exports without entering any API keys.
 2. **Batch (`batch`)**:
    - `extractUrls()` in `src/lib.ts` parses either sitemap XML (`<loc>...</loc>` with XML entity decoding) or free-form/line-delimited URLs and bare hostnames, preserving Wikipedia-style balanced parentheses while trimming trailing punctuation.
    - Deduplicates and validates `http:`/`https:` URLs up to **100 URLs** (`MAX_BATCH_URLS`).

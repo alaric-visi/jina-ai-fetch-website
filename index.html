@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -48,8 +48,11 @@
         </div>
       </div>
 
-      <!-- Header Right: Toast / Notifications -->
+      <!-- Header Right: Demo & Toast / Notifications -->
       <div class="header-right">
+        <button type="button" class="btn btn-sm btn-demo" id="btn-try-demo" title="Load sample extracted data without any API keys">
+          Try Demo
+        </button>
         <div id="status-toast" class="status-toast hidden" role="status" aria-live="polite"></div>
       </div>
     </header>
@@ -68,12 +71,18 @@
               <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
               Paste
             </button>
-            <select id="sample-select" class="select-sm" aria-label="Load a sample website">
+            <select id="sample-select" class="select-sm" aria-label="Load a sample website or demo">
               <option value="" disabled selected>Samples</option>
-              <option value="https://en.wikipedia.org/wiki/Markdown">Wikipedia: Markdown</option>
-              <option value="https://docs.github.com/en/get-started/writing-on-github">GitHub Docs</option>
-              <option value="https://news.ycombinator.com">Hacker News</option>
-              <option value="https://developer.mozilla.org/en-US/docs/Web/HTML">MDN Web Docs</option>
+              <optgroup label="Instant Demo (No API key)">
+                <option value="demo:guide">Demo: Prompt Engineering Guide</option>
+                <option value="demo:release">Demo: API v2.4 Migration Notes</option>
+              </optgroup>
+              <optgroup label="Live Webpages (Requires Jina key)">
+                <option value="https://en.wikipedia.org/wiki/Markdown">Wikipedia: Markdown</option>
+                <option value="https://docs.github.com/en/get-started/writing-on-github">GitHub Docs</option>
+                <option value="https://news.ycombinator.com">Hacker News</option>
+                <option value="https://developer.mozilla.org/en-US/docs/Web/HTML">MDN Web Docs</option>
+              </optgroup>
             </select>
             <button type="button" class="btn btn-sm" id="btn-clear-url" title="Clear URL" disabled>Clear</button>
           </div>
@@ -148,10 +157,13 @@
           <!-- Primary Fetch Action Button -->
           <div class="key-gate-banner hidden" id="jina-key-banner" role="alert">
             <div class="key-gate-text">
-              <strong>Jina API key required</strong>
-              <span>Enter your Jina Reader API key under <em>Fetching &amp; API keys</em> to fetch or convert content.</span>
+              <strong>Jina API key required for live URLs</strong>
+              <span>Enter your Jina key below, or load sample test data with no keys required.</span>
             </div>
-            <button type="button" class="btn btn-sm" id="btn-focus-jina-key">Enter key</button>
+            <div class="key-gate-actions">
+              <button type="button" class="btn btn-sm" id="btn-banner-demo">Try Demo</button>
+              <button type="button" class="btn btn-sm" id="btn-focus-jina-key">Enter key</button>
+            </div>
           </div>
           <div class="form-group">
             <button type="button" class="btn btn-primary" id="btn-fetch" disabled>
@@ -427,13 +439,6 @@
                   </div>
                 </div>
                 <div class="setting-row">
-                  <span class="setting-label" id="setting-font">Typeface</span>
-                  <div class="setting-options" role="group" aria-labelledby="setting-font">
-                    <button type="button" data-setting="font" data-value="sans" aria-pressed="false">Sans</button>
-                    <button type="button" data-setting="font" data-value="serif" aria-pressed="false" class="serif-sample">Serif</button>
-                  </div>
-                </div>
-                <div class="setting-row">
                   <span class="setting-label" id="setting-size">Text size</span>
                   <div class="setting-options setting-stepper" role="group" aria-labelledby="setting-size">
                     <button type="button" data-size-step="-1" aria-label="Smaller text">A−</button>
@@ -484,8 +489,12 @@
               <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
             </div>
             <h3 class="empty-title">No Output Generated</h3>
-            <p class="empty-text">Enter a URL in the left pane and click &ldquo;Fetch Website&rdquo; or choose one of the sample sites.</p>
-            <p class="empty-text empty-key-note hidden" id="empty-key-note"><strong>Note:</strong> Enter your Jina API key in the left pane to begin fetching. <button type="button" class="link-btn" id="btn-empty-enter-key">Enter Jina key</button></p>
+            <p class="empty-text">Enter a URL in the left pane and click &ldquo;Fetch Website&rdquo;, or load built-in test data to explore the studio without API keys.</p>
+            <div class="empty-actions">
+              <button type="button" class="btn btn-sm btn-white" id="btn-empty-demo">Try Demo Data</button>
+              <button type="button" class="btn btn-sm" id="btn-empty-enter-key">Enter Jina Key</button>
+            </div>
+            <p class="empty-text empty-key-note hidden" id="empty-key-note">Live fetching requires your own Jina Reader API key.</p>
             <div class="bookmarklet-tip" id="bookmarklet-tip">
               <p class="empty-text bookmarklet-hosted"><strong>Tip:</strong> drag <a class="bookmarklet-link" href="#" draggable="true">Fetch this page</a> to your bookmarks bar, then click it on any page to open it here.</p>
               <p class="empty-text bookmarklet-local hidden">The bookmarklet needs this app on a web address. Browsers don’t let web pages open local files.</p>

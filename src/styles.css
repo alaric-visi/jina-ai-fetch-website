@@ -59,6 +59,9 @@ html,
 body,
 html.fetch-website-active,
 body.fetch-website-active {
+  margin: 0;
+  padding: 0;
+  height: 100%;
   min-height: 100%;
   width: 100%;
   background-color: var(--bg-app);
@@ -67,8 +70,7 @@ body.fetch-website-active {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
-  overflow-y: auto;
+  overflow: hidden;
 }
 
 .app-container,
@@ -261,6 +263,7 @@ button {
 /* Workspace Panels */
 .workspace {
   flex: 1;
+  width: 100%;
   min-height: 0;
   display: flex;
   position: relative;
@@ -277,14 +280,15 @@ button {
 }
 
 .panel-input {
-  width: 39%;
+  width: 36%;
   flex-shrink: 0;
   background: var(--bg-panel);
   border-right: 1px solid var(--border-subtle);
 }
 
 .panel-output {
-  flex: 1;
+  flex: 1 1 0%;
+  min-width: 0;
   background: var(--bg-app);
 }
 
@@ -1509,7 +1513,7 @@ select.text-input-sm {
   --reader-font: var(--font-sans);
   --reader-heading-font: var(--font-sans);
   --reader-leading: 1.65;
-  --reader-measure: 70ch;
+  --reader-measure: none;
 
   flex: 1;
   min-height: 0;
@@ -1575,8 +1579,9 @@ select.text-input-sm {
   --reader-heading-font: var(--font-sans);
   --reader-leading: 1.65;
 }
-.output-content[data-reader-width="narrow"] { --reader-measure: 60ch; }
-.output-content[data-reader-width="wide"] { --reader-measure: 96ch; }
+.output-content[data-reader-width="narrow"] { --reader-measure: 72ch; }
+.output-content[data-reader-width="medium"] { --reader-measure: 96ch; }
+.output-content[data-reader-width="wide"] { --reader-measure: none; }
 
 /* Layout: optional outline rail + scrolling reader */
 .doc-layout {
@@ -1595,9 +1600,10 @@ select.text-input-sm {
   overflow-x: hidden;
 }
 .reader {
+  width: 100%;
   max-width: var(--reader-measure);
   margin: 0 auto;
-  padding: 32px 36px 96px;
+  padding: 28px 36px 88px;
   font-family: var(--reader-font);
   font-size: var(--reader-size);
   line-height: var(--reader-leading);
@@ -2403,6 +2409,11 @@ select.text-input-sm {
 .prompt-compose {
   display: grid;
   gap: 16px;
+  position: sticky;
+  top: 0;
+}
+.panel-output.is-narrow .prompt-compose {
+  position: static;
 }
 .prompt-field {
   display: grid;

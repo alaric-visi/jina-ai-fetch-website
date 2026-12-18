@@ -25,7 +25,7 @@
   const STORAGE_KEY = 'fetch-website';
   const JINA_READER_ENDPOINT = 'https://r.jina.ai';
 
-  const DEFAULT_SPLIT = 42;
+  const DEFAULT_SPLIT = 36;
   const DEFAULT_TIMEOUT = 15;
   const MIN_TIMEOUT = 1;
   const MAX_TIMEOUT = 180; // Jina Reader's documented maximum for X-Timeout
@@ -52,7 +52,7 @@
 
   const DEFAULT_HEADER_META = 'URL to LLM-Optimised Markdown, HTML & Text';
 
-  const READER_DEFAULTS = { theme: 'night', font: 'sans', size: 16, width: 'medium', images: 'show' };
+  const READER_DEFAULTS = { theme: 'night', font: 'sans', size: 16, width: 'wide', images: 'show' };
   const READER_CHOICES = {
     theme: ['night', 'paper', 'sepia'],
     font: ['sans'],

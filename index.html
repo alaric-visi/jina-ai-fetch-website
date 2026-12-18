@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235e6ad2' stroke-width='2'%3E%3Crect x='3' y='3' width='18' height='18' rx='4' fill='%230f1011'/%3E%3Cpath d='M8 9h8M8 12h6M8 15h4' stroke='%23f7f8f8'/%3E%3C/svg%3E" />
     <title>Fetch Website — URL to LLM-Optimised Markdown, HTML &amp; Text</title>
     <meta
       name="description"
@@ -11,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -24,6 +25,7 @@
       <div class="header-left">
         <div class="title-group">
           <h1 class="app-title">Fetch Website</h1>
+          <span class="title-sep" aria-hidden="true">|</span>
           <span class="app-subtitle" id="header-meta">URL to LLM-Optimised Markdown, HTML &amp; Text</span>
         </div>
         <button type="button" class="btn btn-sm history-btn" id="btn-history" aria-haspopup="dialog" aria-expanded="false" aria-controls="history-drawer" title="Saved fetches">
@@ -136,9 +138,9 @@
           <div class="form-group">
             <span class="form-label" id="format-label">Output Format</span>
             <div class="format-grid" role="group" aria-labelledby="format-label">
-              <button type="button" class="format-btn active" data-format="markdown" id="fmt-markdown" aria-pressed="true">Markdown (.md)</button>
-              <button type="button" class="format-btn" data-format="html" id="fmt-html" aria-pressed="false">HTML (.html)</button>
-              <button type="button" class="format-btn" data-format="text" id="fmt-text" aria-pressed="false">Plain Text (.txt)</button>
+              <button type="button" class="format-btn active" data-format="markdown" id="fmt-markdown" aria-pressed="true"><span class="format-name">Markdown</span><span class="format-ext">.md</span></button>
+              <button type="button" class="format-btn" data-format="html" id="fmt-html" aria-pressed="false"><span class="format-name">HTML</span><span class="format-ext">.html</span></button>
+              <button type="button" class="format-btn" data-format="text" id="fmt-text" aria-pressed="false"><span class="format-name">Plain Text</span><span class="format-ext">.txt</span></button>
             </div>
             <p class="format-hint hidden" id="format-hint" aria-live="polite"></p>
           </div>
@@ -239,6 +241,61 @@
             </button>
             <div class="accordion-content hidden" id="advanced-body">
               <div class="sub-form-group">
+                <div class="label-row">
+                  <label for="api-key-input" class="sub-label">Jina API key <span class="required-badge">Required</span></label>
+                  <a href="https://jina.ai/api-dashboard/key-manager" target="_blank" rel="noopener noreferrer" class="visit-link">Get a key</a>
+                </div>
+                <div class="input-with-action">
+                  <input type="password" id="api-key-input" class="text-input-sm" placeholder="jina_..." autocomplete="off" spellcheck="false" required />
+                  <button type="button" class="input-toggle-btn" id="btn-toggle-jina-key" aria-label="Show Jina API key" title="Show or hide key">
+                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+                <span class="help-text">Required for all Jina Reader requests. Sent only to r.jina.ai.</span>
+              </div>
+
+              <div class="sub-divider" role="separator"></div>
+
+              <div class="sub-form-group">
+                <span class="sub-label" id="llm-provider-label">LLM provider</span>
+                <div class="setting-options" role="group" aria-labelledby="llm-provider-label">
+                  <button type="button" data-llm-provider="claude" aria-pressed="true">Claude</button>
+                  <button type="button" data-llm-provider="openai" aria-pressed="false">OpenAI</button>
+                  <button type="button" data-llm-provider="deepseek" aria-pressed="false">DeepSeek</button>
+                  <button type="button" data-llm-provider="kimi" aria-pressed="false">Kimi</button>
+                </div>
+              </div>
+
+              <div class="sub-form-group">
+                <div class="label-row">
+                  <label for="llm-key-input" class="sub-label" id="llm-key-label">Anthropic API key (optional)</label>
+                  <span class="saved-keys-hint" id="saved-keys-hint"></span>
+                </div>
+                <div class="input-with-action">
+                  <input type="password" id="llm-key-input" class="text-input-sm" placeholder="sk-ant-..." autocomplete="off" spellcheck="false" />
+                  <button type="button" class="input-toggle-btn" id="btn-toggle-llm-key" aria-label="Show LLM API key" title="Show or hide key">
+                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+                <span class="help-text" id="llm-key-help">Used to run prompts and count tokens. Sent only to api.anthropic.com.</span>
+              </div>
+
+              <div class="sub-form-group">
+                <label for="count-model-input" class="sub-label">Model</label>
+                <input type="text" id="count-model-input" class="text-input-sm" list="count-models" spellcheck="false" />
+                <datalist id="count-models"></datalist>
+                <span class="help-text" id="llm-model-help">Used for running prompts and provider-aware token counts.</span>
+              </div>
+
+              <label class="check-row">
+                <input type="checkbox" id="remember-keys-input" />
+                <span>Remember API keys on this device</span>
+              </label>
+              <span class="help-text check-help">When off, keys are forgotten when you close this tab.</span>
+
+              <div class="sub-divider" role="separator"></div>
+
+              <div class="sub-form-group">
                 <label for="wait-selector-input" class="sub-label">Wait for (CSS selector)</label>
                 <input type="text" id="wait-selector-input" class="text-input-sm" placeholder="e.g. .comments-loaded, #async-content" spellcheck="false" />
                 <span class="help-text">Waits for content that loads with JavaScript before reading the page.</span>
@@ -263,51 +320,6 @@
                 <input type="checkbox" id="no-cache-input" />
                 <span>Always fetch a fresh copy (skip Jina’s cache)</span>
               </label>
-
-              <div class="sub-divider" role="separator"></div>
-
-              <div class="sub-form-group">
-                <div class="label-row">
-                  <label for="api-key-input" class="sub-label">Jina API key <span class="required-badge">Required</span></label>
-                  <a href="https://jina.ai/api-dashboard/key-manager" target="_blank" rel="noopener noreferrer" class="visit-link">Get a key</a>
-                </div>
-                <input type="password" id="api-key-input" class="text-input-sm" placeholder="jina_..." autocomplete="off" spellcheck="false" required />
-                <span class="help-text">Required for all Jina Reader requests. Sent only to r.jina.ai.</span>
-              </div>
-
-              <div class="sub-divider" role="separator"></div>
-
-              <div class="sub-form-group">
-                <label for="llm-provider-select" class="sub-label">LLM provider</label>
-                <select id="llm-provider-select" class="text-input-sm">
-                  <option value="claude">Claude (Anthropic)</option>
-                  <option value="openai">OpenAI</option>
-                  <option value="deepseek">DeepSeek</option>
-                  <option value="kimi">Kimi (Moonshot)</option>
-                </select>
-              </div>
-
-              <div class="sub-form-group">
-                <div class="label-row">
-                  <label for="llm-key-input" class="sub-label" id="llm-key-label">Anthropic API key (optional)</label>
-                  <span class="saved-keys-hint" id="saved-keys-hint"></span>
-                </div>
-                <input type="password" id="llm-key-input" class="text-input-sm" placeholder="sk-ant-..." autocomplete="off" spellcheck="false" />
-                <span class="help-text" id="llm-key-help">Used to run prompts and count tokens. Sent only to api.anthropic.com.</span>
-              </div>
-
-              <div class="sub-form-group">
-                <label for="count-model-input" class="sub-label">Model</label>
-                <input type="text" id="count-model-input" class="text-input-sm" list="count-models" spellcheck="false" />
-                <datalist id="count-models"></datalist>
-                <span class="help-text" id="llm-model-help">Used for running prompts and provider-aware token counts.</span>
-              </div>
-
-              <label class="check-row">
-                <input type="checkbox" id="remember-keys-input" />
-                <span>Remember API keys on this device</span>
-              </label>
-              <span class="help-text check-help">When off, keys are forgotten when you close this tab.</span>
             </div>
           </div>
         </div>
@@ -598,10 +610,17 @@
                       <button type="button" class="reader-btn reader-btn-primary" id="btn-run-prompt">Run prompt</button>
                     </div>
                   </div>
-                  <pre class="prompt-preview" id="prompt-preview"></pre>
+                  <div class="prompt-preview-card">
+                    <div class="prompt-preview-bar">
+                      <span class="prompt-preview-title">Assembled Prompt Preview</span>
+                      <span class="prompt-preview-tag" id="prompt-xml-tag">XML Structured</span>
+                    </div>
+                    <pre class="prompt-preview" id="prompt-preview"></pre>
+                  </div>
                   <div class="prompt-response hidden" id="prompt-response-wrap">
                     <div class="prompt-response-head">
                       <div class="prompt-response-meta">
+                        <span class="status-dot" aria-hidden="true"></span>
                         <strong id="prompt-response-title">Response</strong>
                         <span class="prompt-response-usage" id="prompt-response-usage"></span>
                       </div>
@@ -610,7 +629,10 @@
                         <button type="button" class="reader-btn reader-btn-sm" id="btn-clear-response">Clear</button>
                       </div>
                     </div>
-                    <div class="prompt-response-reasoning hidden" id="prompt-response-reasoning"></div>
+                    <details class="prompt-response-reasoning-wrap hidden" id="prompt-response-reasoning-wrap">
+                      <summary class="prompt-response-reasoning-toggle">Reasoning</summary>
+                      <div class="prompt-response-reasoning" id="prompt-response-reasoning"></div>
+                    </details>
                     <div class="prompt-response-body markdown-preview" id="prompt-response-body"></div>
                   </div>
                 </section>

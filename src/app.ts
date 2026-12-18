@@ -273,10 +273,12 @@
       engineSelect: $id('engine-select'),
       noCacheInput: $id('no-cache-input'),
       apiKeyInput: $id('api-key-input'),
-      llmProviderSelect: $id('llm-provider-select'),
+      btnToggleJinaKey: $id('btn-toggle-jina-key'),
+      llmProviderButtons: document.querySelectorAll('[data-llm-provider]'),
       llmKeyLabel: $id('llm-key-label'),
       savedKeysHint: $id('saved-keys-hint'),
       llmKeyInput: $id('llm-key-input'),
+      btnToggleLlmKey: $id('btn-toggle-llm-key'),
       llmKeyHelp: $id('llm-key-help'),
       countModelInput: $id('count-model-input'),
       countModelsList: $id('count-models'),
@@ -396,11 +398,13 @@
       btnCopyPrompt: $id('btn-copy-prompt'),
       btnRunPrompt: $id('btn-run-prompt'),
       promptPreview: $id('prompt-preview'),
+      promptXmlTag: $id('prompt-xml-tag'),
       promptResponseWrap: $id('prompt-response-wrap'),
       promptResponseTitle: $id('prompt-response-title'),
       promptResponseUsage: $id('prompt-response-usage'),
       btnCopyResponse: $id('btn-copy-response'),
       btnClearResponse: $id('btn-clear-response'),
+      promptResponseReasoningWrap: $id('prompt-response-reasoning-wrap'),
       promptResponseReasoning: $id('prompt-response-reasoning'),
       promptResponseBody: $id('prompt-response-body'),
 
@@ -631,6 +635,7 @@
   }
 
   function activeCountModel() {
+    if (elements.promptXmlTag) elements.promptXmlTag.textContent = state.prompt.xml ? 'XML Structured' : 'Plain Text';
     const provider = activeProvider();
     return (state.llmModels[provider.id] || '').trim() || provider.defaultModel;
   }
@@ -1158,11 +1163,14 @@
   }
 
   function renderLlmSettings() {
+    if (elements.promptXmlTag) elements.promptXmlTag.textContent = state.prompt.xml ? 'XML Structured' : 'Plain Text';
     const provider = activeProvider();
     const model = activeCountModel();
     state.countModel = model;
 
-    if (elements.llmProviderSelect) elements.llmProviderSelect.value = provider.id;
+    elements.llmProviderButtons?.forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.llmProvider === provider.id));
+    });
     if (elements.promptProvider) elements.promptProvider.value = provider.id;
     if (elements.llmKeyLabel) elements.llmKeyLabel.textContent = provider.keyLabel;
     if (elements.llmKeyInput) {
@@ -1204,6 +1212,7 @@
   }
 
   function setCountModel(value) {
+    if (elements.promptXmlTag) elements.promptXmlTag.textContent = state.prompt.xml ? 'XML Structured' : 'Plain Text';
     const provider = activeProvider();
     const trimmed = (value || '').trim() || provider.defaultModel;
     state.llmModels[provider.id] = trimmed;
@@ -1874,6 +1883,7 @@
     let estimate = `≈ ${formatTokenRange(stats.tokenRange)} estimated`;
     if (curated.isPartial) estimate += ` for ${curated.includedSections} of ${curated.totalSections} sections`;
     else if (result.jinaTokens) estimate += `; Jina counted ${formatCount(result.jinaTokens)}`;
+    if (elements.promptXmlTag) elements.promptXmlTag.textContent = state.prompt.xml ? 'XML Structured' : 'Plain Text';
     const provider = activeProvider();
     const exact = cachedCount(curated.content);
     meta.push(['Tokens', [
@@ -3342,6 +3352,7 @@ ${bodyHtml}
   }
 
   async function countTokensExactly(text) {
+    if (elements.promptXmlTag) elements.promptXmlTag.textContent = state.prompt.xml ? 'XML Structured' : 'Plain Text';
     const provider = activeProvider();
     if (!provider.supportsExactCount || !provider.countUrl) {
       showStatus(`Exact token counting API isn’t available for ${provider.shortName}; showing estimate.`);
@@ -3478,8 +3489,9 @@ ${bodyHtml}
     }
     elements.promptResponseUsage.textContent = usageParts.join(' / ');
 
-    elements.promptResponseReasoning.classList.toggle('hidden', !run.reasoning);
-    if (run.reasoning) elements.promptResponseReasoning.textContent = `Reasoning:\n${run.reasoning}`;
+    elements.promptResponseWrap.dataset.status = run.error ? 'error' : (run.running ? 'running' : 'done');
+    elements.promptResponseReasoningWrap?.classList.toggle('hidden', !run.reasoning);
+    if (run.reasoning) elements.promptResponseReasoning.textContent = run.reasoning;
 
     elements.promptResponseBody.classList.toggle('is-error', Boolean(run.error));
     if (run.error) {
@@ -3506,6 +3518,7 @@ ${bodyHtml}
       showStatus('Add your question first', 'error');
       return;
     }
+    if (elements.promptXmlTag) elements.promptXmlTag.textContent = state.prompt.xml ? 'XML Structured' : 'Plain Text';
     const provider = activeProvider();
     const key = (state.keys[provider.id] || '').trim();
     if (!key) {
@@ -3717,6 +3730,7 @@ ${bodyHtml}
       : [instructionNode, '\n\n', ...docNodes];
     elements.promptPreview.replaceChildren(...children);
 
+    if (elements.promptXmlTag) elements.promptXmlTag.textContent = state.prompt.xml ? 'XML Structured' : 'Plain Text';
     const provider = activeProvider();
     const prompt = buildPrompt();
     const exact = cachedCount(prompt);
@@ -5248,7 +5262,19 @@ ${bodyHtml}
     // Keys and LLM provider / model settings
     elements.apiKeyInput.value = state.keys.jina;
     elements.apiKeyInput.addEventListener('input', (e) => setKey('jina', e.target.value));
-    elements.llmProviderSelect.addEventListener('change', (e) => setLlmProvider(e.target.value));
+    const bindKeyToggle = (btn, input, label) => {
+      btn?.addEventListener('click', () => {
+        const showing = input.type === 'text';
+        input.type = showing ? 'password' : 'text';
+        btn.setAttribute('aria-label', `${showing ? 'Show' : 'Hide'} ${label}`);
+        btn.classList.toggle('is-active', !showing);
+      });
+    };
+    bindKeyToggle(elements.btnToggleJinaKey, elements.apiKeyInput, 'Jina API key');
+    bindKeyToggle(elements.btnToggleLlmKey, elements.llmKeyInput, 'LLM API key');
+    elements.llmProviderButtons?.forEach((btn) => {
+      btn.addEventListener('click', () => setLlmProvider(btn.dataset.llmProvider));
+    });
     elements.llmKeyInput.addEventListener('input', (e) => setKey(state.llmProvider, e.target.value));
     elements.rememberKeysInput.checked = state.rememberKeys;
     elements.rememberKeysInput.addEventListener('change', (e) => setRememberKeys(e.target.checked));

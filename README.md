@@ -8,6 +8,7 @@ No backend server is required. The application runs entirely in the browser, cal
 
 ## Table of Contents
 
+- [Screenshots](#screenshots)
 - [Architecture Overview](#architecture-overview)
 - [Tech Stack & Project Structure](#tech-stack--project-structure)
 - [Getting Started](#getting-started)
@@ -19,6 +20,19 @@ No backend server is required. The application runs entirely in the browser, cal
 - [Local History, Diffing & Shareable State](#local-history-diffing--shareable-state)
 - [Security & Privacy Model](#security--privacy-model)
 - [Keyboard Shortcuts](#keyboard-shortcuts)
+
+---
+
+## Screenshots
+
+### Split View — Document Reader & Extraction Controls
+![Split View — Document Reader and Extraction Controls](docs/screenshots/split-view-document.png)
+
+### Multi-LLM Prompt Composer (`Prompt` Tab)
+![Multi-LLM Prompt Composer and Demo Streaming Output](docs/screenshots/prompt-composer.png)
+
+### Full-Width Output View
+![Full-Width Output View](docs/screenshots/output-full-width.png)
 
 ---
 
@@ -73,13 +87,15 @@ Key architectural characteristics:
 ├── package.json        # Dependencies and npm scripts
 ├── tsconfig.json       # Strict TypeScript compiler configuration
 ├── vite.config.ts      # Vite dev server configuration (port 5173)
+├── docs/
+│   └── screenshots/    # UI screenshots embedded in README.md
 └── src/
     ├── main.ts         # Entry point; imports CSS/modules and wires the About modal
     ├── globals.ts      # Bundles marked & DOMPurify onto window before app initialization
     ├── types.ts        # TypeScript interfaces (FetchStudioLibApi, Window globals)
     ├── lib.ts          # DOM-free utilities: Myers diff, ZIP writer, chunk packer, URL parser, IndexedDB store
     ├── app.ts          # Studio controller: Jina client, document model, quality diagnostics, search, batch, prompt, export
-    ├── styles.css      # Dark studio UI stylesheet, reading themes, and responsive layout
+    ├── styles.css      # Monochrome frost full-width dark studio UI, reading themes, and responsive layout
     └── vite-env.d.ts   # Vite client type definitions
 ```
 
@@ -210,7 +226,7 @@ For Markdown results, `buildDocModel()` uses `marked.lexer()` to split the docum
 ### Viewing, Reading & Search
 
 - **Views**: Rendered Preview vs. Raw Source (with line numbers, toggleable line wrap, and lightweight inline URL/Markdown syntax colouring).
-- **Reader Settings**: Theme (`night`, `paper`, `sepia`), typeface (`sans` Inter / `serif` Literata), font size (`13`–`22` px), measure (`narrow`, `medium`, `wide`), and inline image visibility (`show` / `hide`).
+- **Reader Settings**: Theme (`Night`, `Paper`, `Sepia`), single typeface (`Inter`), font size (`14`–`22` px), line length (`Narrow`, `Medium`, `Full` — defaulting to `Full`), and inline image visibility (`Show` / `Hide`).
 - **Links & Images Tabs**: Filterable tables/grids of deduplicated links and images extracted from the document or Jina summaries.
 - **In-Document Search**: Debounced (`120` ms) incremental DOM text-node highlighter capped at `2,000` matches (`MAX_SEARCH_HIGHLIGHTS`) with match stepping.
 
@@ -234,7 +250,7 @@ For Markdown results, `buildDocModel()` uses `marked.lexer()` to split the docum
 
 ### Multi-LLM Prompt Composer & Runner (`Prompt` tab)
 
-- **Supported LLM Providers (BYOK)**:
+- **Supported LLM Providers (BYOK)**: Selected via fixed, read-only `Model` dropdowns synced between the left settings panel and the `Prompt` tab:
   - **Claude (Anthropic)**: `https://api.anthropic.com/v1/messages` (`claude-sonnet-5-5`, `claude-opus-5-5`, `claude-haiku-5-5`, `claude-fable-5-2`, `claude-sonnet-4-6`, `claude-opus-4-6`, `claude-haiku-4-5`; SSE streaming, thinking/text deltas, input/output token usage)
   - **OpenAI**: `https://api.openai.com/v1/chat/completions` (`gpt-6.2-sol`, `gpt-6.3-astra`, `gpt-6.1-sol`, `gpt-6.1-terra`, `gpt-6-luna`, `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna`, `gpt-5.4`, `gpt-5.4-mini`; SSE streaming + usage)
   - **DeepSeek**: `https://api.deepseek.com/chat/completions` (`deepseek-flash`, `deepseek-v4-pro` with reasoning display)
